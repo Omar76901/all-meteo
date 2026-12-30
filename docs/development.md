@@ -58,19 +58,23 @@ all-meteo/
 │   │   ├── consensus.ts              # weighted median/mode/circular mean
 │   │   ├── alerts.ts                 # alerts from the consensus
 │   │   ├── units.ts                  # °C/°F, km/h/m/s/kn/mph conversions
-│   │   ├── weatherCodes.ts           # WMO code → description, icon, category
-│   │   ├── background.ts             # gradient by weather and day phase
+│   │   ├── weatherCodes.ts           # WMO code → description and kind of weather
+│   │   ├── scene.ts                  # what the landscape shows, day/night
+│   │   ├── days.ts                   # hours by day, 3-hour slots, wettest one
 │   │   └── timeUtils.ts              # current hour, localised date/time formatting
+│   ├── i18n/                         # en.ts (reference) and it.ts
 │   ├── state/
 │   │   ├── useWeather.ts             # loading, snapshot, refresh, stale-response guard
 │   │   ├── settings.ts               # favourites, last city, snapshot (localStorage)
 │   │   ├── units.tsx                 # UnitsProvider / useUnits
 │   │   ├── theme.tsx                 # ThemeProvider / useTheme
+│   │   ├── i18n.tsx                  # I18nProvider / useI18n
+│   │   ├── autoRefresh.ts            # refresh on a timer and on return to the page
 │   │   └── urlCity.ts                # ?lat=&lon=&name= in the address bar
 │   ├── components/                   # one panel per file
 │   ├── App.tsx                       # page layout and wiring
 │   ├── main.tsx                      # providers + React root
-│   └── index.css                     # Tailwind, panels, light theme palette
+│   └── index.css                     # Tailwind, theme colours, component styles
 ├── index.html
 ├── vite.config.ts                    # plugins, CSP, PWA manifest, Workbox caching
 ├── Dockerfile, docker-compose.yml, nginx.conf, nginx-security-headers.conf

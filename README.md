@@ -17,7 +17,7 @@ No ads, no accounts, no API keys. It installs on your phone and works offline.
 
 ### [**▶ Open the live app**](https://omar76901.github.io/all-meteo/)
 
-<img src="docs/images/dashboard-dark.jpg" alt="allMeteo dashboard in dark theme: current conditions, next 24 hours and 48-hour temperature chart with source divergence band" width="720">
+<img src="docs/images/dashboard-dark.jpg" alt="allMeteo in dark theme: rainy night landscape with the current conditions, 48-hour chart with the range between sources, 7-day forecast and air quality" width="820">
 
 </div>
 
@@ -35,8 +35,8 @@ allMeteo takes a different approach:
   model for your area (ICON-2I in Italy, AROME in France, HRRR in the US, …).
 - 🎯 **Merges smartly.** A weighted median, robust to the one model that goes off on its own.
   Regional 1–3 km models count double where they cover you.
-- 📊 **Shows the uncertainty.** An agreement badge (`±0.5°`) and a band on the temperature
-  chart between the coldest and the warmest model: a wide band means "don't trust the detail".
+- 📊 **Shows the uncertainty.** It tells you whether the models agree, and draws a band on the
+  temperature chart between the coldest and the warmest model: a wide band means "don't trust the detail".
 
 ## Features
 
@@ -46,15 +46,17 @@ allMeteo takes a different approach:
 
 **Forecast**
 - Consensus of up to 12 sources, with agreement index
-- Current conditions, next 24 hours, 7 days
-- 48-hour charts: temperature with divergence band,
+- Current conditions, next 48 hours, 7 days with detail
+  every 3 hours
+- 48-hour charts: temperature with the range between sources,
   rain, wind with direction, pressure, humidity, UV
 - Side-by-side comparison of every source
 
 **Alerts & environment**
 - Heat, frost, wind, gusts, heavy rain, storms, snow, UV
   alerts derived from the next 48 hours
-- European Air Quality Index, PM2.5, PM10, O₃, NO₂
+- European Air Quality Index with advice, next 24 hours,
+  PM2.5, PM10, O₃, NO₂
 - Pollen in season (grasses, birch, olive, ragweed, …)
 - Animated precipitation radar, full screen
 
@@ -66,8 +68,9 @@ allMeteo takes a different approach:
 - Shareable links: `…/all-meteo/?lat=45.7&lon=9.7&name=Bergamo`
 - Opens instantly with the last forecast, then refreshes
 - °C / °F and km/h, m/s, knots, mph
-- Dark, light or system theme; background that follows
-  the weather and the time of day
+- English and Italian
+- Dark, light or system theme; a landscape that follows
+  the weather, the time of day and the temperature
 
 **App**
 - Installable PWA on Android, iOS and desktop
@@ -80,7 +83,7 @@ allMeteo takes a different approach:
 </table>
 
 <div align="center">
-<img src="docs/images/air-quality-radar-light.jpg" alt="Light theme: air quality panel with European AQI and pollutants, and the precipitation radar over northern Italy" width="720">
+<img src="docs/images/forecast-air-light.jpg" alt="Light theme: 7-day forecast with today open hour by hour, and air quality with the European index and pollutants" width="820">
 </div>
 
 ## Data sources

@@ -67,21 +67,27 @@ and `atan2` gives the resulting angle, normalised to 0–360°.
 
 Only sources with a daily block take part (Open-Meteo models; MET Norway has none).
 For each local date: weighted median of min/max temperature, precipitation sum,
-precipitation probability and max wind; weighted mode of the weather code; sunrise and
-sunset taken from the first source that has them.
+precipitation probability and max wind; sunrise and sunset taken from the first source
+that has them.
+
+The **weather code** of the day is the prevailing one between sunrise and sunset
+(`daylightCode`): the merged hours vote by kind of weather, so that light and heavy rain add
+up, ties go to the more severe kind, and the most frequent code of that kind is used. The
+daily code of the sources is the most severe of the 24 hours, so a few flakes at night would
+label the whole day "snow": it is only the fallback when there are no daylight hours.
 
 ## 5. Agreement index
 
 The average temperature spread over the **next 24 hours** classifies the agreement:
 
-| Average spread | Agreement | Badge |
+| Average spread | Agreement | Colour |
 |---|---|---|
-| < 1.5 °C | `alto` (high) | green |
-| 1.5 – 3 °C | `medio` (medium) | amber |
-| ≥ 3 °C, or fewer than 2 sources | `basso` (low) | red |
+| < 1.5 °C | `high` | green |
+| 1.5 – 3 °C | `medium` | amber |
+| ≥ 3 °C, or fewer than 2 sources | `low` | red |
 
-The badge in the current-conditions card also shows the current uncertainty as
-`± spread / 2` (converted to °F when that unit is selected).
+Under the current conditions a scale shows where each source stands right now, between the
+lowest and the highest temperature.
 
 ## Design choices
 

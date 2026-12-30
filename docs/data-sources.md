@@ -36,7 +36,7 @@ the plain key, so the same parser works for single- and multi-model responses.
 
 A model with no temperature at all in the response is dropped by `parseGlobalModels` and
 reported individually as failed. If the whole request fails, a single
-"Modelli globali" entry is reported instead.
+"Global models" entry is reported instead.
 
 ### Regional high-resolution models
 
@@ -113,14 +113,15 @@ invalid time) are skipped instead of breaking the whole source.
 ```
 https://air-quality-api.open-meteo.com/v1/air-quality?latitude=…&longitude=…
   &current=european_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,
+           european_aqi_pm2_5,european_aqi_pm10,european_aqi_ozone,european_aqi_nitrogen_dioxide,
            alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen
   &hourly=european_aqi&forecast_days=2&timeformat=unixtime
 ```
 
 Data comes from the Copernicus Atmosphere Monitoring Service (CAMS). Pollen is only
 modelled in Europe and only during the pollen season: elsewhere the values are `null`,
-and pollen below 1 grain/m³ is hidden. The 24-hour AQI peak is computed from the hourly
-series, from one hour ago to 24 hours ahead. See [features.md](features.md#air-quality-and-pollen)
+and pollen below 1 grain/m³ is hidden. The hourly series gives the next 24 hours,
+starting from the current one. See [features.md](features.md#air-quality)
 for the bands.
 
 ---
