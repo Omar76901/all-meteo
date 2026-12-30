@@ -141,7 +141,8 @@ kept in light mode under a semi-transparent light veil.
 `vite-plugin-pwa` generates a Workbox service worker that:
 
 - **precaches** the app shell (HTML, JS, CSS, icons, manifest), so the app opens offline;
-- caches **weather API responses** with *stale-while-revalidate* (40 entries, 3 hours);
+- caches **weather API responses** *network-first*, falling back to the cache when offline or after
+  5 seconds (40 entries, 3 hours);
 - caches **map and radar tiles** *cache-first* (200 entries, 30 minutes).
 
 Together with the saved snapshot, this means a phone with no signal still shows the last
