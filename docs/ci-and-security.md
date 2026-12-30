@@ -42,17 +42,20 @@ GitHub sends an email to the repository owner.
 | Open-Meteo air quality | A current European AQI is returned |
 | MET Norway | The timeseries is not empty |
 | BigDataCloud | A locality name is returned |
-| RainViewer | Frames exist, the latest is less than 1 hour old, and two different zoom-7 tiles differ |
+| RainViewer | Frames exist, the latest is less than 1 hour old, and zoom-7 tiles from seven distant regions are not all identical |
 | Esri basemap | Two different tiles differ, for both the base and the label layer |
 
-**Why compare two tiles?** Tile services rarely fail with an HTTP error. When CARTO started
+**Why compare tiles?** Tile services rarely fail with an HTTP error. When CARTO started
 requiring an API key it kept answering `200 OK` with a valid PNG that read
 "API KEY REQUIRED", and RainViewer does the same with "Zoom Level Not Supported". A
-placeholder is the same image for every tile, so two different tiles with identical bytes
-reveal it. This check would have caught the CARTO outage on the first day.
+placeholder is the same image for every tile, so different tiles with identical bytes
+reveal it. This check would have caught the CARTO outage on the first day. Radar tiles without
+rain are also identical (fully transparent), so the radar check samples regions all over the
+world: it is never dry in all of them at once.
 
 Each check is retried once after 10 seconds, so a single network glitch of the runner does
-not send a false alarm. To run it locally:
+not send a false alarm. After an HTTP 429 the wait is 70 seconds: GitHub runners share their IP
+addresses, so an API's per-minute limit may already be used up. To run it locally:
 
 ```bash
 node scripts/check-upstreams.mjs
