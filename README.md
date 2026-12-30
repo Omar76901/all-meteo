@@ -105,14 +105,14 @@ makes sure each one still works.
 ```
  ECMWF   12.6°  ─┐
  ICON    13.0°  ─┤
- GFS     11.0°  ─┼──▶  weighted median  ──▶  12.8°   medium agreement ±1.0°
+ GFS     11.0°  ─┼──▶  weighted median  ──▶  12.8°   models partly agree
  MET     12.9°  ─┤     (regional ×2)
  ICON-2I 12.8°  ─┘                           (spread 11.0° → 13.0°)
 ```
 
 Numeric values use a **weighted median**, wind direction a **circular mean** (the average
 of 350° and 10° is 0°, not 180°), and the sky condition a **weighted vote** where ties go
-to the more severe weather. Details in [docs/consensus.md](docs/consensus.md).
+to the more severe weather. The condition of a day is the prevailing one in daylight. Details in [docs/consensus.md](docs/consensus.md).
 
 ## Quick start
 
