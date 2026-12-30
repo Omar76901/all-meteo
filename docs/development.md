@@ -60,7 +60,7 @@ all-meteo/
 │   │   ├── units.ts                  # °C/°F, km/h/m/s/kn/mph conversions
 │   │   ├── weatherCodes.ts           # WMO code → description, icon, category
 │   │   ├── background.ts             # gradient by weather and day phase
-│   │   └── timeUtils.ts              # current hour, Italian date/time formatting
+│   │   └── timeUtils.ts              # current hour, localised date/time formatting
 │   ├── state/
 │   │   ├── useWeather.ts             # loading, snapshot, refresh, stale-response guard
 │   │   ├── settings.ts               # favourites, last city, snapshot (localStorage)
@@ -113,7 +113,8 @@ every day in CI.
 
 ## Conventions
 
-- **Italian UI and code comments, English commit messages.** Identifiers are in English.
+- **English everywhere: code comments, identifiers, tests and commit messages.** UI texts live in
+  `src/i18n/` (`en.ts` is the reference, `it.ts` must match its shape or the typecheck fails).
 - **Exact dependency versions.** `.npmrc` sets `save-exact=true`; the lockfile is
   committed and CI installs with `npm ci`. Dependabot proposes updates weekly.
 - **Conventional commits**: `feat:`, `fix:`, `perf:`, `ci:`, `chore(deps):`, `docs:`, `test:`,

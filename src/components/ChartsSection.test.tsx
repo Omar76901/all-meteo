@@ -25,9 +25,9 @@ const mk = (i: number): ConsensusHourlyPoint => ({
 describe('ChartsSection', () => {
   test('renders the 4 panels', () => {
     render(<ChartsSection hourly={Array.from({ length: 48 }, (_, i) => mk(i))} startIdx={0} timezone="Europe/Rome" />);
-    expect(screen.getByText(/Temperatura 48h/i)).toBeTruthy();
-    expect(screen.getByText(/Precipitazioni/i)).toBeTruthy();
-    expect(screen.getByText(/Vento/i)).toBeTruthy();
-    expect(screen.getByText(/Pressione/i)).toBeTruthy();
+    expect(screen.getByText(/Temperature 48h/i)).toBeTruthy();
+    expect(screen.getByText(/Precipitation/i)).toBeTruthy();
+    expect(screen.getByText(/Wind/i)).toBeTruthy();
+    expect(screen.getByText(/Pressure/i)).toBeTruthy();
   });
 });

@@ -1,15 +1,15 @@
+import type { Messages } from '../i18n';
 import { fetchJson } from './http';
 
 const POLLEN = [
-  ['alder_pollen', 'Ontano'],
-  ['birch_pollen', 'Betulla'],
-  ['grass_pollen', 'Graminacee'],
-  ['mugwort_pollen', 'Artemisia'],
-  ['olive_pollen', 'Olivo'],
-  ['ragweed_pollen', 'Ambrosia'],
+  'alder', 'birch', 'grass', 'mugwort', 'olive', 'ragweed',
 ] as const;
 
-const CURRENT_VARS = ['european_aqi', 'pm2_5', 'pm10', 'ozone', 'nitrogen_dioxide', ...POLLEN.map(([k]) => k)].join(',');
+export type PollenType = (typeof POLLEN)[number];
+export type AqiLevel = keyof Messages['air']['levels'];
+export type PollenLevel = keyof Messages['air']['pollenLevels'];
+
+const CURRENT_VARS = ['european_aqi', 'pm2_5', 'pm10', 'ozone', 'nitrogen_dioxide', ...POLLEN.map(p => `${p}_pollen`)].join(',');
 
 export interface AirQuality {
   aqi: number | null;                      // European index (EAQI)
@@ -19,7 +19,7 @@ export interface AirQuality {
   ozone: number | null;
   no2: number | null;
   /** Only the pollens present; empty out of season or outside Europe (not covered by the model). */
-  pollen: { name: string; value: number }[];
+  pollen: { type: PollenType; value: number }[];
 }
 
 interface AQResponse {
@@ -42,8 +42,8 @@ export function parseAirQuality(data: unknown, now = Date.now()): AirQuality {
     ozone: v('ozone'),
     no2: v('nitrogen_dioxide'),
     pollen: POLLEN
-      .map(([k, name]) => ({ name, value: v(k) }))
-      .filter((p): p is { name: (typeof POLLEN)[number][1]; value: number } => p.value !== null && p.value >= 1)
+      .map(type => ({ type, value: v(`${type}_pollen`) }))
+      .filter((p): p is { type: PollenType; value: number } => p.value !== null && p.value >= 1)
       .sort((a, b) => b.value - a.value),
   };
 }
@@ -56,18 +56,18 @@ export async function fetchAirQuality(lat: number, lon: number): Promise<AirQual
 }
 
 /** Bands of the European air quality index (EEA). */
-export function aqiLevel(aqi: number): { label: string; className: string } {
-  if (aqi <= 20) return { label: 'buona', className: 'text-emerald-400' };
-  if (aqi <= 40) return { label: 'discreta', className: 'text-lime-400' };
-  if (aqi <= 60) return { label: 'moderata', className: 'text-amber-400' };
-  if (aqi <= 80) return { label: 'scadente', className: 'text-orange-400' };
-  if (aqi <= 100) return { label: 'molto scadente', className: 'text-rose-400' };
-  return { label: 'pessima', className: 'text-fuchsia-400' };
+export function aqiLevel(aqi: number): { level: AqiLevel; className: string } {
+  if (aqi <= 20) return { level: 'good', className: 'text-emerald-400' };
+  if (aqi <= 40) return { level: 'fair', className: 'text-lime-400' };
+  if (aqi <= 60) return { level: 'moderate', className: 'text-amber-400' };
+  if (aqi <= 80) return { level: 'poor', className: 'text-orange-400' };
+  if (aqi <= 100) return { level: 'veryPoor', className: 'text-rose-400' };
+  return { level: 'extremelyPoor', className: 'text-fuchsia-400' };
 }
 
 /** Indicative thresholds (grains/m³) shared by all pollens: enough to tell low/medium/high. */
-export function pollenLevel(value: number): { label: string; className: string } {
-  if (value < 10) return { label: 'basso', className: 'text-emerald-400' };
-  if (value < 50) return { label: 'medio', className: 'text-amber-400' };
-  return { label: 'alto', className: 'text-rose-400' };
+export function pollenLevel(value: number): { level: PollenLevel; className: string } {
+  if (value < 10) return { level: 'low', className: 'text-emerald-400' };
+  if (value < 50) return { level: 'medium', className: 'text-amber-400' };
+  return { level: 'high', className: 'text-rose-400' };
 }

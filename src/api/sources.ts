@@ -13,9 +13,9 @@ export async function fetchAllSources(lat: number, lon: number): Promise<{
 }> {
   // one request may yield several sources (local models), or none if the point is not covered
   const tasks: { id: string; name: string; promise: Promise<SourceForecast[]> }[] = [
-    { id: 'global', name: 'Modelli globali', promise: fetchGlobalModels(lat, lon) },
+    { id: 'global', name: 'Global models', promise: fetchGlobalModels(lat, lon) },
     { id: 'met_norway', name: 'MET Norway', promise: fetchMetNorway(lat, lon).then(f => [f]) },
-    { id: 'local', name: 'Modelli locali', promise: fetchLocalModels(lat, lon) },
+    { id: 'local', name: 'Local models', promise: fetchLocalModels(lat, lon) },
   ];
   const results = await Promise.allSettled(tasks.map(t => t.promise));
   const ok: SourceForecast[] = [];

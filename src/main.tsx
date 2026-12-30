@@ -3,6 +3,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import { MESSAGES, readLang } from './i18n'
+import { I18nProvider } from './state/i18n.tsx'
 import { ThemeProvider } from './state/theme.tsx'
 import { UnitsProvider } from './state/units.tsx'
 
@@ -22,14 +24,16 @@ createRoot(document.getElementById('root')!).render(
     {framed ? (
       // the app's fixed address, not the current URL: whoever frames the page controls its parameters
       <a href={import.meta.env.BASE_URL} target="_blank" rel="noopener noreferrer" className="block p-8 text-center text-sky-400">
-        Apri allMeteo in una nuova scheda
+        {MESSAGES[readLang()].openInNewTab}
       </a>
     ) : (
-      <ThemeProvider>
-        <UnitsProvider>
-          <App />
-        </UnitsProvider>
-      </ThemeProvider>
+      <I18nProvider>
+        <ThemeProvider>
+          <UnitsProvider>
+            <App />
+          </UnitsProvider>
+        </ThemeProvider>
+      </I18nProvider>
     )}
   </StrictMode>,
 )

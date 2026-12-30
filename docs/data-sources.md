@@ -127,9 +127,9 @@ for the bands.
 
 ## Geocoding
 
-- **Search**: `geocoding-api.open-meteo.com/v1/search?name=…&count=6&language=it`,
+- **Search**: `geocoding-api.open-meteo.com/v1/search?name=…&count=6&language=<lang>`,
   debounced by 300 ms, from 2 characters.
-- **Reverse** (GPS): `api.bigdatacloud.net/data/reverse-geocode-client?latitude=…&longitude=…&localityLanguage=it`.
+- **Reverse** (GPS): `api.bigdatacloud.net/data/reverse-geocode-client?latitude=…&longitude=…&localityLanguage=<lang>`.
   If it fails, the location is still used and named "Posizione attuale".
 
 ---

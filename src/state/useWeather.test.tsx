@@ -1,5 +1,5 @@
-import { act, renderHook, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { SourceForecast } from '../domain/types';
 
 const okSource: SourceForecast = {
@@ -29,6 +29,8 @@ import { setSnapshot } from './settings';
 import { useWeather } from './useWeather';
 
 beforeEach(() => localStorage.clear());
+// hooks left mounted would keep refreshing during the following tests
+afterEach(cleanup);
 
 const milano = { name: 'Milano', lat: 45.4643, lon: 9.1895 };
 
@@ -46,7 +48,7 @@ describe('useWeather', () => {
     fetchAllSources.mockResolvedValue({ ok: [], failed: [{ id: 'ecmwf', name: 'ECMWF' }] });
     const { result } = renderHook(() => useWeather(milano));
     await waitFor(() => expect(result.current.status).toBe('error'));
-    expect(result.current.error).toBe('Nessuna fonte meteo raggiungibile');
+    expect(result.current.error).toBe('noSources');
   });
   test('stays idle without a city', async () => {
     const { result } = renderHook(() => useWeather(null));
@@ -72,12 +74,14 @@ describe('useWeather', () => {
 
     act(() => { result.current.refresh(); });
     expect(result.current.status).toBe('ready');
+    expect(result.current.refreshing).toBe(true);
 
     await act(async () => {
       resolveRefresh({ ok: [okSource], failed: [] });
       await pending;
     });
     expect(result.current.status).toBe('ready');
+    expect(result.current.refreshing).toBe(false);
   });
 
   test('auto-refresh respects document visibility', async () => {
@@ -96,6 +100,33 @@ describe('useWeather', () => {
       Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
       await vi.advanceTimersByTimeAsync(15 * 60 * 1000);
       expect(fetchAllSources.mock.calls.length).toBe(callsAfterInitial + 1);
+    } finally {
+      vi.useRealTimers();
+      Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+    }
+  });
+
+  test('coming back to the page refreshes at once, but only if the data is old', async () => {
+    vi.useFakeTimers();
+    const show = (value: string) => {
+      Object.defineProperty(document, 'visibilityState', { value, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    try {
+      fetchAllSources.mockResolvedValue({ ok: [okSource], failed: [] });
+      const { result } = renderHook(() => useWeather(milano));
+      await vi.waitFor(() => expect(result.current.status).toBe('ready'));
+      const calls = fetchAllSources.mock.calls.length;
+
+      show('hidden');
+      await vi.advanceTimersByTimeAsync(5 * 60 * 1000);
+      show('visible');
+      expect(fetchAllSources.mock.calls.length).toBe(calls);
+
+      show('hidden');
+      await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
+      await act(async () => show('visible'));
+      expect(fetchAllSources.mock.calls.length).toBe(calls + 1);
     } finally {
       vi.useRealTimers();
       Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
@@ -137,7 +168,7 @@ describe('useWeather', () => {
     expect(result.current.status).toBe('loading');
     expect(result.current.consensus).toBeNull();
 
-    await act(async () => resolve({ ok: [], failed: [{ id: 'global', name: 'Modelli globali' }] }));
+    await act(async () => resolve({ ok: [], failed: [{ id: 'global', name: 'Global models' }] }));
     expect(result.current.status).toBe('error');
     expect(result.current.consensus).toBeNull();
   });

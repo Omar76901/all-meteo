@@ -12,7 +12,7 @@ describe('units', () => {
   test('wind', () => {
     expect(fmtWind(36, 'kmh')).toBe('36 km/h');
     expect(fmtWind(10, 'ms')).toBe('2.8 m/s');
-    expect(fmtWind(18.52, 'kn')).toBe('10 nodi');
+    expect(fmtWind(18.52, 'kn')).toBe('10 kn');
     expect(fmtWind(16.09, 'mph', false)).toBe('10');
     expect(fmtWind(undefined, 'kmh')).toBe('–');
   });

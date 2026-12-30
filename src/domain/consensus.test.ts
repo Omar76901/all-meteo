@@ -96,13 +96,13 @@ describe('buildConsensus', () => {
     const mk = (t1: number, t2: number) => buildConsensus([
       src('a', [hour(T0, { temperature: t1 })]), src('b', [hour(T0, { temperature: t2 })]),
     ])!.agreement;
-    expect(mk(20, 21)).toBe('alto');
-    expect(mk(20, 22.5)).toBe('medio');
-    expect(mk(18, 25)).toBe('basso');
+    expect(mk(20, 21)).toBe('high');
+    expect(mk(20, 22.5)).toBe('medium');
+    expect(mk(18, 25)).toBe('low');
   });
   test('agreement with a single source (spread not computable) → low, not high', () => {
     const c = buildConsensus([src('a', [hour(T0, { temperature: 20 })])])!;
-    expect(c.agreement).toBe('basso');
+    expect(c.agreement).toBe('low');
   });
   test(`local models weigh ${LOCAL_WEIGHT}x on hourly and daily, only where they cover`, () => {
     const daily = (tempMax: number) => [{

@@ -2,9 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchAllSources } from '../api/sources';
 import { buildConsensus, type ConsensusForecast } from '../domain/consensus';
 import type { City, SourceForecast } from '../domain/types';
+import { startAutoRefresh } from './autoRefresh';
 import { getSnapshot, setSnapshot } from './settings';
 
 const REFRESH_MS = 15 * 60 * 1000;
+
+export type WeatherError = 'noSources' | 'unexpected';
 
 export interface WeatherState {
   status: 'idle' | 'loading' | 'ready' | 'error';
@@ -12,17 +15,19 @@ export interface WeatherState {
   sources: SourceForecast[];
   failedSources: { id: string; name: string }[];
   updatedAt: Date | null;
-  error: string | null;
+  error: WeatherError | null;
 }
 
 const IDLE: WeatherState = {
   status: 'idle', consensus: null, sources: [], failedSources: [], updatedAt: null, error: null,
 };
 
-export function useWeather(city: City | null): WeatherState & { refresh: () => void } {
+export function useWeather(city: City | null): WeatherState & { refreshing: boolean; refresh: () => void } {
   const [state, setState] = useState<WeatherState>(IDLE);
+  const [refreshing, setRefreshing] = useState(false);
   const lat = city?.lat, lon = city?.lon;
   const requestSeq = useRef(0);
+  const lastLoad = useRef(0);
   const shownCity = useRef<string | null>(null);
 
   const load = useCallback(async () => {
@@ -30,9 +35,12 @@ export function useWeather(city: City | null): WeatherState & { refresh: () => v
       requestSeq.current++;
       shownCity.current = null;
       setState(IDLE);
+      setRefreshing(false);
       return;
     }
     const seq = ++requestSeq.current;
+    lastLoad.current = Date.now();
+    setRefreshing(true);
     const key = `${lat},${lon}`;
     // on city change show the last saved forecast right away, if any, while the new one loads
     const cityChanged = shownCity.current !== key;
@@ -55,7 +63,7 @@ export function useWeather(city: City | null): WeatherState & { refresh: () => v
       if (seq !== requestSeq.current) return;
       const consensus = buildConsensus(ok);
       if (!consensus) {
-        setState(s => ({ ...s, status: 'error', error: 'Nessuna fonte meteo raggiungibile', failedSources: failed }));
+        setState(s => ({ ...s, status: 'error', error: 'noSources', failedSources: failed }));
         return;
       }
       const updatedAt = new Date();
@@ -63,18 +71,16 @@ export function useWeather(city: City | null): WeatherState & { refresh: () => v
       setState({ status: 'ready', consensus, sources: ok, failedSources: failed, updatedAt, error: null });
     } catch (e) {
       if (seq !== requestSeq.current) return;
-      setState(s => ({ ...s, status: 'error', error: e instanceof Error ? e.message : String(e) }));
+      setState(s => ({ ...s, status: 'error', error: 'unexpected' }));
+      console.error(e);
+    } finally {
+      if (seq === requestSeq.current) setRefreshing(false);
     }
   }, [lat, lon]);
 
   useEffect(() => { void load(); }, [load]);
 
-  useEffect(() => {
-    const id = setInterval(() => {
-      if (document.visibilityState === 'visible') void load();
-    }, REFRESH_MS);
-    return () => clearInterval(id);
-  }, [load]);
+  useEffect(() => startAutoRefresh(() => void load(), REFRESH_MS, () => lastLoad.current), [load]);
 
-  return { ...state, refresh: () => void load() };
+  return { ...state, refreshing, refresh: () => void load() };
 }

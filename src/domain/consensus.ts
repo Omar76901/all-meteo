@@ -1,6 +1,6 @@
 import type { DailyPoint, HourlyPoint, SourceForecast } from './types';
 
-export type Agreement = 'alto' | 'medio' | 'basso';
+export type Agreement = 'high' | 'medium' | 'low';
 
 export interface ConsensusHourlyPoint extends HourlyPoint {
   temperatureBySource: Record<string, number | null>;
@@ -133,7 +133,7 @@ export function buildConsensus(sources: SourceForecast[]): ConsensusForecast | n
   const spreads = hourly.slice(0, 24).map(h => h.temperatureSpread).filter((v): v is number => v !== null);
   const avgSpread = spreads.length ? spreads.reduce((a, b) => a + b, 0) / spreads.length : 0;
   const agreement: Agreement =
-    spreads.length === 0 ? 'basso' : avgSpread < 1.5 ? 'alto' : avgSpread < 3 ? 'medio' : 'basso';
+    spreads.length === 0 ? 'low' : avgSpread < 1.5 ? 'high' : avgSpread < 3 ? 'medium' : 'low';
 
   return {
     hourly, daily, agreement,

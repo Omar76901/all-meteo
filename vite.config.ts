@@ -47,8 +47,8 @@ export default defineConfig({
       manifest: {
         name: 'allMeteo',
         short_name: 'allMeteo',
-        description: 'Meteo di consenso da più fonti, radar e grafici',
-        lang: 'it',
+        description: 'Consensus weather forecast from multiple sources, radar and charts',
+        lang: 'en',
         display: 'standalone',
         background_color: '#0b1120',
         theme_color: '#0b1120',

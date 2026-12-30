@@ -27,12 +27,12 @@ describe('fetchAllSources', () => {
     vi.mocked(fetchLocalModels).mockRejectedValueOnce(new Error('HTTP 502'));
     const { ok, failed } = await fetchAllSources(45, 9);
     expect(ok.some(s => s.local)).toBe(false);
-    expect(failed).toContainEqual({ id: 'local', name: 'Modelli locali' });
+    expect(failed).toContainEqual({ id: 'local', name: 'Local models' });
   });
   test('failed global request → a single entry, not one per model', async () => {
     vi.mocked(fetchGlobalModels).mockRejectedValueOnce(new Error('HTTP 502'));
     const { ok, failed } = await fetchAllSources(45, 9);
     expect(ok.map(s => s.sourceId)).toEqual(['icon_2i', 'icon_d2', 'met_norway']);
-    expect(failed).toEqual([{ id: 'global', name: 'Modelli globali' }]);
+    expect(failed).toEqual([{ id: 'global', name: 'Global models' }]);
   });
 });

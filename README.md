@@ -102,7 +102,7 @@ makes sure each one still works.
 ```
  ECMWF   12.6°  ─┐
  ICON    13.0°  ─┤
- GFS     11.0°  ─┼──▶  weighted median  ──▶  12.8°   accordo medio ±1.0°
+ GFS     11.0°  ─┼──▶  weighted median  ──▶  12.8°   medium agreement ±1.0°
  MET     12.9°  ─┤     (regional ×2)
  ICON-2I 12.8°  ─┘                           (spread 11.0° → 13.0°)
 ```

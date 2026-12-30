@@ -14,7 +14,7 @@ const FRAME_PATH = /^\/v2\/radar\/[A-Za-z0-9_]+$/;
  */
 export function parseRadarFrames(data: unknown): { host: string; frames: RadarFrame[]; pastCount: number } {
   const d = data as RVResponse;
-  if (d?.host !== RADAR_TILE_HOST) throw new Error(`host radar inatteso: ${String(d?.host)}`);
+  if (d?.host !== RADAR_TILE_HOST) throw new Error(`unexpected radar host: ${String(d?.host)}`);
   const valid = (list: unknown) => (Array.isArray(list) ? list : []).filter((f): f is RadarFrame =>
     Number.isFinite(f?.time) && typeof f?.path === 'string' && FRAME_PATH.test(f.path));
   const past = valid(d.radar?.past);
@@ -33,7 +33,7 @@ export function formatSpan(seconds: number): string {
 }
 
 /** Age of the latest observed frame; stale if the radar is late (normally one every 10 min). */
-export function radarAge(latestTime: number, now = Date.now()): { label: string; stale: boolean } {
+export function radarAge(latestTime: number, now = Date.now()): { minutes: number; stale: boolean } {
   const min = Math.max(0, Math.round((now / 1000 - latestTime) / 60));
-  return { label: min < 1 ? 'adesso' : `${min} min fa`, stale: min > 30 };
+  return { minutes: min, stale: min > 30 };
 }

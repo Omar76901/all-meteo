@@ -18,7 +18,7 @@ describe('parseAirQuality', () => {
     expect(aq.aqi).toBe(40);
     expect(aq.maxAqi24h).toBe(55); // excludes past hours and those beyond 24h
     expect(aq.no2).toBe(15.1);
-    expect(aq.pollen).toEqual([{ name: 'Graminacee', value: 12.5 }, { name: 'Ambrosia', value: 3 }]);
+    expect(aq.pollen).toEqual([{ type: 'grass', value: 12.5 }, { type: 'ragweed', value: 3 }]);
   });
   test('outside Europe: no pollen, missing fields → null', () => {
     const aq = parseAirQuality({ current: { european_aqi: 61, birch_pollen: null } }, NOW);
@@ -30,14 +30,14 @@ describe('parseAirQuality', () => {
 
 describe('levels', () => {
   test('EAQI bands', () => {
-    expect(aqiLevel(15).label).toBe('buona');
-    expect(aqiLevel(40).label).toBe('discreta');
-    expect(aqiLevel(75).label).toBe('scadente');
-    expect(aqiLevel(130).label).toBe('pessima');
+    expect(aqiLevel(15).level).toBe('good');
+    expect(aqiLevel(40).level).toBe('fair');
+    expect(aqiLevel(75).level).toBe('poor');
+    expect(aqiLevel(130).level).toBe('extremelyPoor');
   });
   test('pollen', () => {
-    expect(pollenLevel(3).label).toBe('basso');
-    expect(pollenLevel(30).label).toBe('medio');
-    expect(pollenLevel(80).label).toBe('alto');
+    expect(pollenLevel(3).level).toBe('low');
+    expect(pollenLevel(30).level).toBe('medium');
+    expect(pollenLevel(80).level).toBe('high');
   });
 });

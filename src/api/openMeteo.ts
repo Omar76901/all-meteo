@@ -13,8 +13,8 @@ export const OPEN_METEO_MODELS = [
  * the point, or returns them all null (AROME at the edge of its domain).
  */
 export const LOCAL_MODELS = [
-  { id: 'icon_2i', name: 'ICON-2I (Italia)', model: 'italia_meteo_arpae_icon_2i' },
-  { id: 'icon_ch2', name: 'ICON-CH2 (MeteoSvizzera)', model: 'meteoswiss_icon_ch2' },
+  { id: 'icon_2i', name: 'ICON-2I (ItaliaMeteo)', model: 'italia_meteo_arpae_icon_2i' },
+  { id: 'icon_ch2', name: 'ICON-CH2 (MeteoSwiss)', model: 'meteoswiss_icon_ch2' },
   { id: 'icon_d2', name: 'ICON-D2 (DWD)', model: 'icon_d2' },
   { id: 'arome', name: 'AROME (Météo-France)', model: 'meteofrance_arome_france_hd' },
   { id: 'ukv', name: 'UKV (Met Office)', model: 'ukmo_uk_deterministic_2km' },

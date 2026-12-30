@@ -34,7 +34,7 @@ describe('parseLocalModels', () => {
     const fs = parseLocalModels(localModelsFixture);
     expect(fs.map(f => f.sourceId)).toEqual(['icon_2i']);
     expect(fs[0].local).toBe(true);
-    expect(fs[0].sourceName).toBe('ICON-2I (Italia)');
+    expect(fs[0].sourceName).toBe('ICON-2I (ItaliaMeteo)');
   });
   test("drops hours beyond the horizon and partly covered days", () => {
     const [f] = parseLocalModels(localModelsFixture);

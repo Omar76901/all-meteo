@@ -11,12 +11,13 @@ describe('timeUtils', () => {
   test('formatHour respects the timezone', () => {
     expect(formatHour('2026-07-15T12:00:00.000Z', 'Europe/Rome')).toBe('14');
   });
-  test('formatWeekday in italiano', () => {
-    expect(formatWeekday('2026-07-15')).toMatch(/^mer/);
+  test('formatWeekday follows the language, English by default', () => {
+    expect(formatWeekday('2026-07-15')).toMatch(/^Wed/);
+    expect(formatWeekday('2026-07-15', 'it')).toMatch(/^mer/);
   });
   test('formatDayHour shows day and time in the timezone', () => {
     const s = formatDayHour('2026-07-15T22:30:00.000Z', 'Europe/Rome');
-    expect(s).toMatch(/gio/); // 00:30 on Thursday 16 in Rome
+    expect(s).toMatch(/Thu/); // 00:30 on Thursday 16 in Rome
     expect(s).toContain('16');
     expect(s).toContain('00');
   });

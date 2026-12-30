@@ -10,7 +10,7 @@ export const TEMP_UNITS: TempUnit[] = ['C', 'F'];
 export const WIND_UNITS: WindUnit[] = ['kmh', 'ms', 'kn', 'mph'];
 
 const WIND_FACTOR: Record<WindUnit, number> = { kmh: 1, ms: 1 / 3.6, kn: 1 / 1.852, mph: 1 / 1.609344 };
-export const WIND_LABEL: Record<WindUnit, string> = { kmh: 'km/h', ms: 'm/s', kn: 'nodi', mph: 'mph' };
+export const WIND_LABEL: Record<WindUnit, string> = { kmh: 'km/h', ms: 'm/s', kn: 'kn', mph: 'mph' };
 
 export const convertTemp = (c: number, u: TempUnit) => (u === 'F' ? c * 9 / 5 + 32 : c);
 /** For temperature differences (e.g. spread between sources) the offset must not be added. */
