@@ -7,12 +7,14 @@ import { DailyList } from './components/DailyList';
 import { Header } from './components/Header';
 import { HourlyStrip } from './components/HourlyStrip';
 import { RadarMap } from './components/RadarMap';
+import { RefreshButton } from './components/RefreshButton';
 import { SourcesTable } from './components/SourcesTable';
 import { deriveAlerts } from './domain/alerts';
 import { computeDayPhase, gradientFor } from './domain/background';
-import { currentHourIndex, formatTime } from './domain/timeUtils';
+import { currentHourIndex } from './domain/timeUtils';
 import type { City } from './domain/types';
 import { getWeatherInfo } from './domain/weatherCodes';
+import { useI18n } from './state/i18n';
 import { getLastCity, setLastCity } from './state/settings';
 import { useTheme } from './state/theme';
 import { useUnits } from './state/units';
@@ -20,12 +22,13 @@ import { getUrlCity, setUrlCity } from './state/urlCity';
 import { useWeather } from './state/useWeather';
 
 export default function App() {
-  // un link con la città nell'URL vince sull'ultima città usata
+  // a link with the city in the URL wins over the last city used
   const [city, setCity] = useState<City | null>(() => getUrlCity() ?? getLastCity());
   const weather = useWeather(city);
   const { consensus } = weather;
   const { units } = useUnits();
   const { theme } = useTheme();
+  const { t, lang } = useI18n();
 
   const selectCity = (c: City) => { setCity(c); setLastCity(c); };
 
@@ -43,38 +46,44 @@ export default function App() {
       today?.sunset ? new Date(today.sunset) : null,
     );
     const gradient = gradientFor(category, phase);
-    // nel tema chiaro il gradiente del meteo resta come tinta sotto un velo chiaro
+    // in the light theme the weather gradient stays as a tint under a light veil
     return theme === 'light'
       ? `linear-gradient(rgb(241 245 249 / 0.82), rgb(241 245 249 / 0.82)), ${gradient}`
       : gradient;
   }, [current?.weatherCode, consensus?.daily, theme]);
 
   const alerts = useMemo(
-    () => (consensus ? deriveAlerts(consensus.hourly.slice(nowIdx, nowIdx + 48), consensus.timezone, units) : []),
-    [consensus, nowIdx, units],
+    () => (consensus ? deriveAlerts(consensus.hourly.slice(nowIdx, nowIdx + 48), consensus.timezone, units, lang) : []),
+    [consensus, nowIdx, units, lang],
   );
 
   return (
     <div className="min-h-screen" style={{ background }}>
       <div className="mx-auto max-w-3xl px-3 py-4 flex flex-col gap-4">
-        <Header city={city} onSelectCity={selectCity} />
+        <Header
+          city={city}
+          onSelectCity={selectCity}
+          actions={city && (
+            <RefreshButton updatedAt={weather.updatedAt} refreshing={weather.refreshing} onRefresh={weather.refresh} />
+          )}
+        />
 
         {!city && (
           <section className="panel text-center py-14">
             <p className="text-2xl mb-2">⛅</p>
-            <p className="text-slate-300">Cerca una città o usa 📍 per iniziare</p>
+            <p className="text-slate-300">{t.app.start}</p>
           </section>
         )}
 
         {weather.status === 'loading' && (
-          <section className="panel text-center py-14 animate-pulse">Caricamento fonti meteo…</section>
+          <section className="panel text-center py-14 animate-pulse">{t.app.loading}</section>
         )}
 
         {weather.status === 'error' && !consensus && (
           <section className="panel text-center py-10">
-            <p className="text-rose-400 mb-3">{weather.error}</p>
+            <p className="text-rose-400 mb-3">{t.errors[weather.error ?? 'unexpected']}</p>
             <button onClick={weather.refresh} className="px-4 py-2 rounded-lg border border-slate-600 hover:border-sky-500">
-              Riprova
+              {t.app.retry}
             </button>
           </section>
         )}
@@ -83,8 +92,8 @@ export default function App() {
           <>
             {weather.status === 'error' && (
               <p className="text-center text-xs text-rose-400">
-                Aggiornamento non riuscito · dati precedenti mostrati ·{' '}
-                <button onClick={weather.refresh} className="underline hover:text-rose-300">riprova</button>
+                {t.app.refreshFailed} ·{' '}
+                <button onClick={weather.refresh} className="underline hover:text-rose-300">{t.app.retryInline}</button>
               </p>
             )}
             <AlertsBanner alerts={alerts} />
@@ -99,16 +108,9 @@ export default function App() {
             <HourlyStrip hourly={consensus.hourly} startIdx={nowIdx} timezone={consensus.timezone} />
             <ChartsSection hourly={consensus.hourly} startIdx={nowIdx} timezone={consensus.timezone} />
             <DailyList daily={consensus.daily} timezone={consensus.timezone} />
-            <AirQualityCard lat={city.lat} lon={city.lon} />
+            <AirQualityCard lat={city.lat} lon={city.lon} refreshKey={weather.updatedAt?.getTime() ?? 0} />
             <RadarMap lat={city.lat} lon={city.lon} />
             <SourcesTable sources={weather.sources} failed={weather.failedSources} consensus={consensus} />
-            {weather.updatedAt && (
-              <p className="text-center text-[10px] text-slate-500">
-                aggiornato alle {formatTime(weather.updatedAt.toISOString(), consensus.timezone)}
-                {' · '}
-                <button onClick={weather.refresh} className="underline hover:text-sky-400">aggiorna</button>
-              </p>
-            )}
           </>
         )}
       </div>

@@ -33,34 +33,35 @@ const consensus = {
     temperatureBySource: { ecmwf: 21 }, temperatureSpread: null, sourcesCount: 1,
   }],
   daily: [],
-  agreement: 'alto' as const,
+  agreement: 'high' as const,
   sourceIds: ['ecmwf'],
   timezone: 'Europe/Rome',
 };
 
-function baseState(overrides: Partial<WeatherState>): WeatherState & { refresh: () => void } {
+function baseState(overrides: Partial<WeatherState>): WeatherState & { refreshing: boolean; refresh: () => void } {
   return {
     status: 'ready', consensus: null, sources: [], failedSources: [], updatedAt: null, error: null,
+    refreshing: false,
     refresh: vi.fn(),
     ...overrides,
   };
 }
 
-describe('App - errore su refresh con dati stale', () => {
-  test('status error + consenso presente: notice inline, niente pannello grande, dashboard visibile', () => {
-    useWeatherMock.mockReturnValue(baseState({ status: 'error', consensus, error: 'boom' }));
+describe('App - refresh error with stale data', () => {
+  test('error with consensus: inline notice, no large panel, dashboard visible', () => {
+    useWeatherMock.mockReturnValue(baseState({ status: 'error', consensus, error: 'noSources' }));
     render(<App />);
-    expect(screen.getByText(/Aggiornamento non riuscito/)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Riprova' })).toBeNull();
+    expect(screen.getByText(/Update failed/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
     expect(screen.getByTestId('current-card')).toBeTruthy();
   });
 
-  test('status error + consenso assente: pannello grande visibile, niente dashboard', () => {
-    useWeatherMock.mockReturnValue(baseState({ status: 'error', consensus: null, error: 'boom' }));
+  test('error without consensus: large panel visible, no dashboard', () => {
+    useWeatherMock.mockReturnValue(baseState({ status: 'error', consensus: null, error: 'noSources' }));
     render(<App />);
-    expect(screen.getByText('boom')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Riprova' })).toBeTruthy();
+    expect(screen.getByText('No weather source could be reached')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
     expect(screen.queryByTestId('current-card')).toBeNull();
-    expect(screen.queryByText(/Aggiornamento non riuscito/)).toBeNull();
+    expect(screen.queryByText(/Update failed/)).toBeNull();
   });
 });

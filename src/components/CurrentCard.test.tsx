@@ -11,18 +11,18 @@ const current: ConsensusHourlyPoint = {
 };
 
 describe('CurrentCard', () => {
-  test('temperatura arrotondata, condizione, accordo e fonti', () => {
-    render(<CurrentCard current={current} today={undefined} agreement="alto"
+  test('rounded temperature, condition, agreement and sources', () => {
+    render(<CurrentCard current={current} today={undefined} agreement="high"
       sourcesTotal={4} failedCount={0} cityName="Milano" />);
     expect(screen.getByText('21°')).toBeTruthy();
-    expect(screen.getByText(/Parzialmente nuvoloso/)).toBeTruthy();
-    expect(screen.getByText(/accordo alto/i)).toBeTruthy();
-    expect(screen.getByText('4/4 fonti')).toBeTruthy();
-    expect(screen.getByText(/percepita 20°/i)).toBeTruthy();
+    expect(screen.getByText(/Partly cloudy/)).toBeTruthy();
+    expect(screen.getByText(/high agreement/i)).toBeTruthy();
+    expect(screen.getByText('4/4 sources')).toBeTruthy();
+    expect(screen.getByText(/feels like 20°/i)).toBeTruthy();
   });
-  test('fonte mancante → 3/4 fonti', () => {
-    render(<CurrentCard current={current} today={undefined} agreement="medio"
+  test('missing source → 3/4 sources', () => {
+    render(<CurrentCard current={current} today={undefined} agreement="medium"
       sourcesTotal={4} failedCount={1} cityName="Milano" />);
-    expect(screen.getByText('3/4 fonti')).toBeTruthy();
+    expect(screen.getByText('3/4 sources')).toBeTruthy();
   });
 });

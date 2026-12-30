@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from 'vitest';
 import type { ConsensusHourlyPoint } from '../domain/consensus';
 import { ChartsSection } from './ChartsSection';
 
-// Recharts ResponsiveContainer non misura in jsdom: stub con dimensioni fisse
+// Recharts ResponsiveContainer cannot measure in jsdom: stub with fixed dimensions
 vi.mock('recharts', async importOriginal => {
   const mod = await importOriginal<typeof import('recharts')>();
   return {
@@ -23,11 +23,11 @@ const mk = (i: number): ConsensusHourlyPoint => ({
 });
 
 describe('ChartsSection', () => {
-  test('renderizza i 4 pannelli', () => {
+  test('renders the 4 panels', () => {
     render(<ChartsSection hourly={Array.from({ length: 48 }, (_, i) => mk(i))} startIdx={0} timezone="Europe/Rome" />);
-    expect(screen.getByText(/Temperatura 48h/i)).toBeTruthy();
-    expect(screen.getByText(/Precipitazioni/i)).toBeTruthy();
-    expect(screen.getByText(/Vento/i)).toBeTruthy();
-    expect(screen.getByText(/Pressione/i)).toBeTruthy();
+    expect(screen.getByText(/Temperature 48h/i)).toBeTruthy();
+    expect(screen.getByText(/Precipitation/i)).toBeTruthy();
+    expect(screen.getByText(/Wind/i)).toBeTruthy();
+    expect(screen.getByText(/Pressure/i)).toBeTruthy();
   });
 });

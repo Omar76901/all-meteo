@@ -1,4 +1,4 @@
-# Nota: una modifica a questo file innesca un run immediato di Dependabot.
+# Note: changing this file triggers an immediate Dependabot run.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -9,7 +9,7 @@ updates:
       time: "07:00"
       timezone: Europe/Rome
     open-pull-requests-limit: 5
-    # le dipendenze sono pinnate esatte: raggruppa minor+patch per ridurre il rumore
+    # dependencies are pinned exactly: group minor+patch to reduce noise
     groups:
       minor-e-patch:
         update-types: ["minor", "patch"]

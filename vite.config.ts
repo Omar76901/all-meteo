@@ -18,7 +18,7 @@ const CSP = [
   "object-src 'none'",
 ].join('; ');
 
-/** Inietta la CSP solo in build: in dev bloccherebbe HMR/websocket di Vite. */
+/** Injects the CSP only at build time: in dev it would block Vite's HMR/websocket. */
 function cspPlugin(): Plugin {
   return {
     name: 'inject-csp',
@@ -47,8 +47,8 @@ export default defineConfig({
       manifest: {
         name: 'allMeteo',
         short_name: 'allMeteo',
-        description: 'Meteo di consenso da più fonti, radar e grafici',
-        lang: 'it',
+        description: 'Consensus weather forecast from multiple sources, radar and charts',
+        lang: 'en',
         display: 'standalone',
         background_color: '#0b1120',
         theme_color: '#0b1120',
@@ -63,12 +63,12 @@ export default defineConfig({
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/(api\.open-meteo\.com|api\.met\.no|geocoding-api\.open-meteo\.com|air-quality-api\.open-meteo\.com|api\.bigdatacloud\.net|api\.rainviewer\.com)\//,
-            // prima la rete: una risposta dalla cache verrebbe mostrata come "aggiornata adesso",
-            // e senza header Date leggibile (CORS) Workbox non sa quanto è vecchia
+            // network first: a cached response would be shown as "updated just now",
+            // and without a readable Date header (CORS) Workbox cannot tell how old it is
             handler: 'NetworkFirst',
             options: {
               cacheName: 'weather-api',
-              networkTimeoutSeconds: 5, // sotto gli 8 s di fetchJson, così la cache fa in tempo a rispondere
+              networkTimeoutSeconds: 5, // below fetchJson's 8 s, so the cache has time to answer
               expiration: { maxEntries: 40, maxAgeSeconds: 3 * 60 * 60 },
             },
           },

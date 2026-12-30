@@ -4,7 +4,7 @@ import { metNorwayFixture } from './__fixtures__/metNorway';
 
 describe('parseMetNorway', () => {
   const f = parseMetNorway(metNorwayFixture);
-  test('normalizza: vento m/s→km/h, tempo ISO UTC, symbol→WMO', () => {
+  test('normalises: wind m/s→km/h, ISO UTC time, symbol→WMO', () => {
     expect(f.sourceId).toBe('met_norway');
     expect(f.daily).toEqual([]);
     expect(f.hourly[0].time).toBe('2026-07-15T12:00:00.000Z');
@@ -14,25 +14,25 @@ describe('parseMetNorway', () => {
     expect(f.hourly[1].weatherCode).toBe(61); // lightrain
     expect(f.hourly[1].precipitation).toBe(0.4);
   });
-  test('campi assenti → null', () => {
+  test('missing fields → null', () => {
     expect(f.hourly[2].precipitation).toBeNull();
     expect(f.hourly[2].weatherCode).toBeNull();
-    expect(f.hourly[0].apparentTemperature).toBeNull(); // MET non la fornisce
+    expect(f.hourly[0].apparentTemperature).toBeNull(); // not provided by MET
   });
 
-  test('input malformato non lancia', () => {
+  test('malformed input does not throw', () => {
     expect(parseMetNorway(null).hourly).toEqual([]);
     expect(parseMetNorway({}).hourly).toEqual([]);
     expect(parseMetNorway({ properties: {} }).hourly).toEqual([]);
     expect(parseMetNorway({ properties: { timeseries: 'oops' } }).hourly).toEqual([]);
   });
 
-  test('entry senza data o con time non valido vengono scartate', () => {
+  test('entries without data or with an invalid time are dropped', () => {
     const f = parseMetNorway({
       properties: {
         timeseries: [
           { time: 'not-a-date', data: { instant: { details: { air_temperature: 1 } } } },
-          { time: '2026-07-15T12:00:00Z' }, // senza data
+          { time: '2026-07-15T12:00:00Z' }, // no data
           { time: '2026-07-15T13:00:00Z', data: { instant: { details: { air_temperature: 2 } } } },
         ] as unknown
       }

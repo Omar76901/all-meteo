@@ -18,43 +18,43 @@ const T0 = '2026-07-15T12:00:00.000Z';
 const T1 = '2026-07-15T13:00:00.000Z';
 
 describe('median / mode / circularMeanDirection', () => {
-  test('median dispari e pari', () => {
+  test('odd and even median', () => {
     expect(median([3, 1, 2])).toBe(2);
     expect(median([1, 2, 3, 4])).toBe(2.5);
     expect(median([])).toBeNull();
   });
-  test('mode con tie → valore più alto', () => {
+  test('mode with a tie → highest value', () => {
     expect(mode([2, 2, 61, 61])).toBe(61);
     expect(mode([0, 0, 3])).toBe(0);
     expect(mode([])).toBeNull();
   });
-  test('direzione circolare: 350° e 10° → 0°, non 180°', () => {
+  test('circular direction: 350° and 10° → 0°, not 180°', () => {
     expect(circularMeanDirection([350, 10])!).toBeCloseTo(0, 5);
     expect(circularMeanDirection([90, 180])!).toBeCloseTo(135, 5);
     expect(circularMeanDirection([])).toBeNull();
   });
 });
 
-describe('versioni pesate', () => {
+describe('weighted versions', () => {
   const w = (value: number, weight: number) => ({ value, weight });
-  test('weightedMedian: il peso sposta la mediana verso la fonte che pesa di più', () => {
+  test('weightedMedian: weight shifts the median towards the heavier source', () => {
     expect(weightedMedian([w(10, 1), w(20, 1), w(30, 2)])).toBe(25); // 10 | 20 | 30 30
     expect(weightedMedian([w(10, 1), w(20, 1), w(30, 3)])).toBe(30);
     expect(weightedMedian([w(5, 2)])).toBe(5);
     expect(weightedMedian([])).toBeNull();
   });
-  test('weightedMode: vince il peso totale, non il numero di fonti', () => {
+  test('weightedMode: total weight wins, not the number of sources', () => {
     expect(weightedMode([w(0, 1), w(0, 1), w(61, 3)])).toBe(61);
-    expect(weightedMode([w(0, 2), w(61, 2)])).toBe(61); // pari → il più severo
+    expect(weightedMode([w(0, 2), w(61, 2)])).toBe(61); // tie → the most severe
   });
-  test('weightedCircularMean: pende verso la direzione col peso maggiore', () => {
+  test('weightedCircularMean: leans towards the heavier direction', () => {
     expect(weightedCircularMean([w(0, 1), w(90, 1)])!).toBeCloseTo(45, 5);
     expect(weightedCircularMean([w(0, 1), w(90, 3)])!).toBeGreaterThan(70);
   });
 });
 
 describe('buildConsensus', () => {
-  test('mediana per ora allineata sul timestamp, spread e conteggio fonti', () => {
+  test('hourly median aligned on the timestamp, spread and source count', () => {
     const c = buildConsensus([
       src('a', [hour(T0, { temperature: 20, weatherCode: 0 })]),
       src('b', [hour(T0, { temperature: 22, weatherCode: 61 }), hour(T1, { temperature: 21 })]),
@@ -66,12 +66,12 @@ describe('buildConsensus', () => {
     expect(p0.temperature).toBe(22);
     expect(p0.temperatureSpread).toBe(4);
     expect(p0.sourcesCount).toBe(3);
-    expect(p0.weatherCode).toBe(61); // moda
+    expect(p0.weatherCode).toBe(61); // mode
     expect(p0.temperatureBySource).toEqual({ a: 20, b: 22, c: 24 });
     expect(c.hourly[1].temperatureBySource).toEqual({ a: null, b: 21, c: null });
     expect(c.hourly[1].sourcesCount).toBe(1);
   });
-  test('valori null ignorati nella mediana', () => {
+  test('null values are ignored in the median', () => {
     const c = buildConsensus([
       src('a', [hour(T0, { temperature: null, humidity: 50 })]),
       src('b', [hour(T0, { temperature: 30, humidity: 60 })]),
@@ -79,32 +79,32 @@ describe('buildConsensus', () => {
     expect(c.hourly[0].temperature).toBe(30);
     expect(c.hourly[0].humidity).toBe(55);
   });
-  test('daily: mediana tra fonti che la forniscono; sunrise dalla prima disponibile', () => {
+  test('daily: median across the sources providing it; sunrise from the first available', () => {
     const daily = (tempMax: number) => [{
       date: '2026-07-15', tempMin: 15, tempMax, precipitationSum: 1,
       precipitationProbability: 40, windSpeedMax: 20, weatherCode: 2,
       sunrise: '2026-07-15T03:40:00.000Z', sunset: '2026-07-15T19:10:00.000Z',
     }];
     const c = buildConsensus([
-      src('a', [], daily(24)), src('b', [], daily(26)), src('met', []), // met senza daily
+      src('a', [], daily(24)), src('b', [], daily(26)), src('met', []), // met without daily
     ])!;
     expect(c.daily).toHaveLength(1);
     expect(c.daily[0].tempMax).toBe(25);
     expect(c.daily[0].sunrise).toBe('2026-07-15T03:40:00.000Z');
   });
-  test('accordo: spread medio <1.5 alto, <3 medio, altrimenti basso', () => {
+  test('agreement: mean spread <1.5 high, <3 medium, otherwise low', () => {
     const mk = (t1: number, t2: number) => buildConsensus([
       src('a', [hour(T0, { temperature: t1 })]), src('b', [hour(T0, { temperature: t2 })]),
     ])!.agreement;
-    expect(mk(20, 21)).toBe('alto');
-    expect(mk(20, 22.5)).toBe('medio');
-    expect(mk(18, 25)).toBe('basso');
+    expect(mk(20, 21)).toBe('high');
+    expect(mk(20, 22.5)).toBe('medium');
+    expect(mk(18, 25)).toBe('low');
   });
-  test('accordo con singola fonte (spread non calcolabile) → basso, non alto', () => {
+  test('agreement with a single source (spread not computable) → low, not high', () => {
     const c = buildConsensus([src('a', [hour(T0, { temperature: 20 })])])!;
-    expect(c.agreement).toBe('basso');
+    expect(c.agreement).toBe('low');
   });
-  test(`modelli locali pesano ${LOCAL_WEIGHT}x su orario e daily, solo dove coprono`, () => {
+  test(`local models weigh ${LOCAL_WEIGHT}x on hourly and daily, only where they cover`, () => {
     const daily = (tempMax: number) => [{
       date: '2026-07-15', tempMin: 15, tempMax, precipitationSum: 0,
       precipitationProbability: null, windSpeedMax: 10, weatherCode: 0, sunrise: null, sunset: null,
@@ -115,15 +115,15 @@ describe('buildConsensus', () => {
       src('b', [hour(T0, { temperature: 22 }), hour(T1, { temperature: 22 })], daily(25)),
       local,
     ])!;
-    // T0: 20 | 22 | 26 26 → mediana pesata 24 (senza peso sarebbe 22)
+    // T0: 20 | 22 | 26 26 → weighted median 24 (22 without weights)
     expect(c.hourly[0].temperature).toBe(24);
-    // T1: il locale è oltre il suo orizzonte → solo i globali
+    // T1: the local model is beyond its horizon → global models only
     expect(c.hourly[1].temperature).toBe(21);
     expect(c.hourly[1].temperatureBySource.loc).toBeNull();
     // daily: 24 | 25 | 30 30 → 27.5
     expect(c.daily[0].tempMax).toBe(27.5);
   });
-  test('lista vuota → null; sourceIds e timezone propagati', () => {
+  test('empty list → null; sourceIds and timezone propagated', () => {
     expect(buildConsensus([])).toBeNull();
     const c = buildConsensus([src('a', [hour(T0, { temperature: 20 })])])!;
     expect(c.sourceIds).toEqual(['a']);

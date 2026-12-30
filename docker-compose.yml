@@ -3,6 +3,6 @@ services:
     build: .
     container_name: allmeteo
     ports:
-      # raggiungibile da tutta la LAN su http://<IP-di-questo-PC>:8080
+      # reachable from the whole LAN at http://<this-PC-IP>:8080
       - "8080:8080"
     restart: unless-stopped

@@ -1,7 +1,7 @@
 export const geocodingFixture = {
   results: [
     { name: 'Milano', latitude: 45.4643, longitude: 9.1895, country: 'Italia', admin1: 'Lombardia' },
-    { name: 'Milano', latitude: 45.6, longitude: 9.3, country: 'Italia' }, // senza admin1
+    { name: 'Milano', latitude: 45.6, longitude: 9.3, country: 'Italia' }, // without admin1
   ],
 };
 export const reverseFixture = { city: 'Milano', locality: 'Brera', principalSubdivision: 'Lombardia' };

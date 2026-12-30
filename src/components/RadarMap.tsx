@@ -1,12 +1,15 @@
 import L from 'leaflet';
 import { useEffect, useRef, useState } from 'react';
 import { fetchRadarFrames, formatSpan, radarAge, type RadarFrame } from '../api/rainviewer';
+import { LOCALE } from '../i18n';
+import { startAutoRefresh } from '../state/autoRefresh';
+import { useI18n } from '../state/i18n';
 import { useTheme, type Theme } from '../state/theme';
 
-/** RainViewer pubblica un nuovo frame ogni 10 minuti. */
+/** RainViewer publishes a new frame every 10 minutes. */
 const RADAR_REFRESH_MS = 10 * 60 * 1000;
 
-/** CARTO ora richiede una API key: le basemap Esri Gray Canvas sono senza chiave, in versione scura e chiara. */
+/** CARTO now requires an API key: the Esri Gray Canvas basemaps are keyless and come in dark and light. */
 const esriUrl = (theme: Theme, layer: 'Base' | 'Reference') =>
   `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${theme === 'light' ? 'Light' : 'Dark'}_Gray_${layer}/MapServer/tile/{z}/{y}/{x}`;
 
@@ -19,6 +22,7 @@ export function RadarMap({ lat, lon }: Props) {
   const layersRef = useRef<L.TileLayer[]>([]);
   const baseRef = useRef<L.TileLayer | null>(null);
   const labelsRef = useRef<L.TileLayer | null>(null);
+  const { t, lang } = useI18n();
   const { theme } = useTheme();
   const [frames, setFrames] = useState<RadarFrame[]>([]);
   const [pastCount, setPastCount] = useState(0);
@@ -34,7 +38,7 @@ export function RadarMap({ lat, lon }: Props) {
     baseRef.current = L.tileLayer(esriUrl(theme, 'Base'), {
       attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap', maxNativeZoom: 16, maxZoom: 12,
     }).addTo(map);
-    // etichette sopra il radar, così i nomi delle città restano leggibili
+    // labels above the radar, so city names stay readable
     map.createPane('labels').style.zIndex = '450';
     map.getPane('labels')!.style.pointerEvents = 'none';
     labelsRef.current = L.tileLayer(esriUrl(theme, 'Reference'), {
@@ -56,27 +60,28 @@ export function RadarMap({ lat, lon }: Props) {
 
   useEffect(() => {
     let cancelled = false;
-    const load = () => fetchRadarFrames()
+    let lastLoad = 0;
+    const fetchFrames = () => fetchRadarFrames()
       .then(({ host, frames, pastCount }) => {
         const map = mapRef.current;
         if (cancelled || !map) return;
         layersRef.current.forEach(l => l.remove());
         layersRef.current = frames.map(f =>
-          // RainViewer serve le tile solo fino a zoom 7: oltre Leaflet ingrandisce quelle
+          // RainViewer only serves tiles up to zoom 7: beyond that Leaflet upscales them
           L.tileLayer(`${host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`, { opacity: 0, maxNativeZoom: 7, maxZoom: 12 }).addTo(map));
         setFrames(frames);
         setPastCount(pastCount);
+        setNow(Date.now());
         setFrameIdx(Math.max(0, pastCount - 1));
         setError(false);
       })
-      // se fallisce un aggiornamento restano i frame già caricati
+      // if a refresh fails, the frames already loaded stay
       .catch(() => { if (!cancelled && layersRef.current.length === 0) setError(true); });
-    void load();
-    const refresh = setInterval(() => {
-      if (document.visibilityState === 'visible') void load();
-    }, RADAR_REFRESH_MS);
+    const load = () => { lastLoad = Date.now(); void fetchFrames(); };
+    load();
+    const stopRefresh = startAutoRefresh(load, RADAR_REFRESH_MS, () => lastLoad);
     const tick = setInterval(() => setNow(Date.now()), 60_000);
-    return () => { cancelled = true; clearInterval(refresh); clearInterval(tick); };
+    return () => { cancelled = true; stopRefresh(); clearInterval(tick); };
   }, []);
 
   useEffect(() => {
@@ -95,14 +100,14 @@ export function RadarMap({ lat, lon }: Props) {
   }, [playing, frames.length]);
 
   useEffect(() => {
-    // dopo il cambio di dimensioni il container va rimisurato
-    const t = setTimeout(() => mapRef.current?.invalidateSize(), 50);
-    return () => clearTimeout(t);
+    // the container must be measured again after resizing
+    const timer = setTimeout(() => mapRef.current?.invalidateSize(), 50);
+    return () => clearTimeout(timer);
   }, [expanded]);
 
   const frame = frames[frameIdx];
   const frameLabel = frame
-    ? new Intl.DateTimeFormat('it-IT', { hour: '2-digit', minute: '2-digit' }).format(new Date(frame.time * 1000))
+    ? new Intl.DateTimeFormat(LOCALE[lang], { hour: '2-digit', minute: '2-digit' }).format(new Date(frame.time * 1000))
     : '…';
   const latest = pastCount > 0 ? frames[pastCount - 1] : undefined;
   const age = latest ? radarAge(latest.time, now) : null;
@@ -111,10 +116,10 @@ export function RadarMap({ lat, lon }: Props) {
     <section className={expanded ? 'fixed inset-0 z-50 bg-slate-950 p-3 flex flex-col gap-2' : 'panel'}>
       <div className="flex items-center justify-between">
         <p className="panel-title !mb-0">
-          Radar precipitazioni · {error ? 'non disponibile' : frameLabel}
+          {t.radar.title} · {error ? t.radar.unavailable : frameLabel}
           {age && !error && (
             <span className={age.stale ? 'text-amber-400' : 'text-slate-500'}>
-              {' · '}ultimo dato {age.label}{age.stale && ' (in ritardo)'}
+              {' · '}{t.radar.latest} {age.minutes < 1 ? t.radar.justNow : t.radar.minutesAgo(age.minutes)}{age.stale && ` ${t.radar.late}`}
             </span>
           )}
         </p>
@@ -122,7 +127,7 @@ export function RadarMap({ lat, lon }: Props) {
           {!error && (
             <button
               onClick={() => setPlaying(p => !p)}
-              aria-label={playing ? 'Pausa' : 'Riproduci'}
+              aria-label={playing ? t.radar.pause : t.radar.play}
               className="px-2 py-1 rounded border border-slate-700 text-xs hover:border-sky-500"
             >
               {playing ? '⏸' : '▶'}
@@ -130,7 +135,7 @@ export function RadarMap({ lat, lon }: Props) {
           )}
           <button
             onClick={() => setExpanded(e => !e)}
-            aria-label={expanded ? 'Chiudi radar' : 'Espandi radar'}
+            aria-label={expanded ? t.radar.close : t.radar.expand}
             className="px-2 py-1 rounded border border-slate-700 text-xs hover:border-sky-500"
           >
             {expanded ? '✕' : '⛶'}
@@ -141,14 +146,14 @@ export function RadarMap({ lat, lon }: Props) {
         <div ref={containerRef} className="absolute inset-0 rounded-lg" />
         {!expanded && !error && (
           <button
-            aria-label="Espandi radar a schermo pieno"
+            aria-label={t.radar.fullscreen}
             className="absolute inset-0 z-[400] cursor-zoom-in"
             onClick={() => setExpanded(true)}
           />
         )}
         {error && (
           <p className="absolute inset-0 flex items-center justify-center text-sm text-slate-500">
-            Radar momentaneamente non disponibile
+            {t.radar.unavailableLong}
           </p>
         )}
       </div>
@@ -160,14 +165,14 @@ export function RadarMap({ lat, lon }: Props) {
             max={frames.length - 1}
             step={1}
             value={frameIdx}
-            aria-label="Timeline radar: trascina per muoverti tra i frame"
+            aria-label={t.radar.timeline}
             onChange={e => { setPlaying(false); setFrameIdx(Number(e.target.value)); }}
             className="w-full accent-sky-500 cursor-pointer"
           />
           <div className="flex justify-between text-[9px] text-slate-500 uppercase tracking-wider">
             <span>{latest ? formatSpan(latest.time - frames[0].time) : ''}</span>
-            <span>{frameIdx < pastCount ? 'osservato' : 'previsione'}</span>
-            <span>{frames.length > pastCount ? '+30min' : 'ora'}</span>
+            <span>{frameIdx < pastCount ? t.radar.observed : t.radar.forecast}</span>
+            <span>{frames.length > pastCount ? '+30min' : t.radar.now}</span>
           </div>
         </div>
       )}

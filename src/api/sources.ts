@@ -11,11 +11,11 @@ export async function fetchAllSources(lat: number, lon: number): Promise<{
   ok: SourceForecast[];
   failed: { id: string; name: string }[];
 }> {
-  // una richiesta può produrre più fonti (i modelli locali), o nessuna se il punto non è coperto
+  // one request may yield several sources (local models), or none if the point is not covered
   const tasks: { id: string; name: string; promise: Promise<SourceForecast[]> }[] = [
-    { id: 'global', name: 'Modelli globali', promise: fetchGlobalModels(lat, lon) },
+    { id: 'global', name: 'Global models', promise: fetchGlobalModels(lat, lon) },
     { id: 'met_norway', name: 'MET Norway', promise: fetchMetNorway(lat, lon).then(f => [f]) },
-    { id: 'local', name: 'Modelli locali', promise: fetchLocalModels(lat, lon) },
+    { id: 'local', name: 'Local models', promise: fetchLocalModels(lat, lon) },
   ];
   const results = await Promise.allSettled(tasks.map(t => t.promise));
   const ok: SourceForecast[] = [];
@@ -24,13 +24,13 @@ export async function fetchAllSources(lat: number, lon: number): Promise<{
     if (r.status === 'fulfilled') ok.push(...r.value);
     else failed.push({ id: tasks[i].id, name: tasks[i].name });
   });
-  // se la richiesta dei globali riesce ma un modello manca, va segnalato da solo
+  // if the global request succeeds but a model is missing, report it on its own
   if (results[0].status === 'fulfilled') {
     for (const m of OPEN_METEO_MODELS) {
       if (!ok.some(f => f.sourceId === m.id)) failed.push({ id: m.id, name: m.name });
     }
   }
-  // i locali in testa: sono i più precisi e così appaiono per primi nel confronto fonti
+  // local models first: they are the most accurate, so they lead the source comparison
   ok.sort((a, b) => Number(!!b.local) - Number(!!a.local));
   return { ok, failed };
 }

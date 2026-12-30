@@ -15,7 +15,7 @@ interface MetTimeseries {
 }
 interface MetResponse { properties?: { timeseries?: MetTimeseries[] } }
 
-/** symbol_code (senza suffisso _day/_night/_polartwilight) → codice WMO equivalente. */
+/** symbol_code (without the _day/_night/_polartwilight suffix) → equivalent WMO code. */
 const SYMBOL_TO_WMO: Record<string, number> = {
   clearsky: 0, fair: 1, partlycloudy: 2, cloudy: 3, fog: 45,
   lightrain: 61, rain: 63, heavyrain: 65,

@@ -13,7 +13,7 @@ function readUnits(): Units {
 
 interface UnitsContextValue { units: Units; setUnits: (u: Units) => void }
 
-// senza provider (es. nei test dei componenti) valgono le unità di default
+// without a provider (e.g. in component tests) the default units apply
 const UnitsContext = createContext<UnitsContextValue>({ units: DEFAULT_UNITS, setUnits: () => {} });
 
 export function UnitsProvider({ children }: { children: ReactNode }) {
@@ -23,7 +23,7 @@ export function UnitsProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(UNITS_KEY, JSON.stringify(u));
     } catch {
-      // localStorage non disponibile: la scelta vale fino alla chiusura
+      // localStorage unavailable: the choice lasts until the page is closed
     }
   };
   return <UnitsContext.Provider value={{ units, setUnits }}>{children}</UnitsContext.Provider>;

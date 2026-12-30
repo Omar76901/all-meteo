@@ -1,38 +1,42 @@
 import { useEffect, useState } from 'react';
 import { aqiLevel, fetchAirQuality, pollenLevel, type AirQuality } from '../api/airQuality';
+import { useI18n } from '../state/i18n';
 
-interface Props { lat: number; lon: number }
+/** `refreshKey` changes at every forecast update, so air quality is refreshed along with it. */
+interface Props { lat: number; lon: number; refreshKey: number }
 
 const r = (v: number | null) => (v === null ? '–' : Math.round(v));
 
-export function AirQualityCard({ lat, lon }: Props) {
+export function AirQualityCard({ lat, lon, refreshKey }: Props) {
+  const { t } = useI18n();
   const [aq, setAq] = useState<AirQuality | null>(null);
+
+  useEffect(() => setAq(null), [lat, lon]);
 
   useEffect(() => {
     let cancelled = false;
-    setAq(null);
     fetchAirQuality(lat, lon)
       .then(d => { if (!cancelled) setAq(d); })
-      // dato accessorio: se il servizio non risponde il pannello semplicemente non compare
+      // secondary data: if the service does not answer, the panel simply does not appear
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [lat, lon]);
+  }, [lat, lon, refreshKey]);
 
   if (!aq || aq.aqi === null) return null;
   const level = aqiLevel(aq.aqi);
   const peak = aq.maxAqi24h !== null && aq.maxAqi24h > aq.aqi ? aqiLevel(aq.maxAqi24h) : null;
-  const pollutants = [['PM2.5', aq.pm2_5], ['PM10', aq.pm10], ['Ozono', aq.ozone], ['NO₂', aq.no2]] as const;
+  const pollutants = [['PM2.5', aq.pm2_5], ['PM10', aq.pm10], [t.air.ozone, aq.ozone], ['NO₂', aq.no2]] as const;
 
   return (
     <section className="panel">
-      <p className="panel-title">Qualità dell'aria{aq.pollen.length > 0 && ' e pollini'}</p>
+      <p className="panel-title">{aq.pollen.length > 0 ? t.air.titleWithPollen : t.air.title}</p>
       <div className="flex items-baseline gap-3 flex-wrap">
         <p className={`text-3xl font-light ${level.className}`}>{Math.round(aq.aqi)}</p>
-        <p className={`text-sm ${level.className}`}>{level.label}</p>
-        <p className="text-[10px] text-slate-500">indice europeo (EAQI)</p>
+        <p className={`text-sm ${level.className}`}>{t.air.levels[level.level]}</p>
+        <p className="text-[10px] text-slate-500">{t.air.index}</p>
         {peak && (
           <p className="text-[10px] text-slate-400">
-            picco 24h <span className={peak.className}>{Math.round(aq.maxAqi24h!)} · {peak.label}</span>
+            {t.air.peak} <span className={peak.className}>{Math.round(aq.maxAqi24h!)} · {t.air.levels[peak.level]}</span>
           </p>
         )}
       </div>
@@ -49,8 +53,8 @@ export function AirQualityCard({ lat, lon }: Props) {
           {aq.pollen.map(p => {
             const l = pollenLevel(p.value);
             return (
-              <li key={p.name} className="text-[11px] border border-slate-700 rounded-full px-2 py-1">
-                🌾 {p.name} <span className={l.className}>{l.label}</span>
+              <li key={p.type} className="text-[11px] border border-slate-700 rounded-full px-2 py-1">
+                🌾 {t.air.pollen[p.type]} <span className={l.className}>{t.air.pollenLevels[l.level]}</span>
                 <span className="text-slate-500"> · {Math.round(p.value)}/m³</span>
               </li>
             );
