@@ -30,6 +30,12 @@ export function fmtWind(kmh: number | null | undefined, u: WindUnit, withUnit = 
   return withUnit ? `${n} ${WIND_LABEL[u]}` : n;
 }
 
+/** "0.4 mm", "12 mm": one decimal only where it matters. */
+export function fmtMm(mm: number | null | undefined): string {
+  if (mm == null) return '–';
+  return `${mm >= 10 ? Math.round(mm) : Math.round(mm * 10) / 10} mm`;
+}
+
 export function parseUnits(raw: unknown): Units {
   const r = (raw ?? {}) as Partial<Units>;
   return {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
-  LOCAL_WEIGHT, buildConsensus, circularMeanDirection, median, mode,
+  LOCAL_WEIGHT, buildConsensus, circularMeanDirection, daylightCode, median, mode,
   weightedCircularMean, weightedMedian, weightedMode,
 } from './consensus';
 import type { HourlyPoint, SourceForecast } from './types';
@@ -53,7 +53,33 @@ describe('weighted versions', () => {
   });
 });
 
+describe('daylightCode', () => {
+  const sunrise = '2026-07-15T04:00:00.000Z', sunset = '2026-07-15T19:00:00.000Z';
+  const at = (h: number, weatherCode: number | null) => hour(new Date(Date.UTC(2026, 6, 15, h)).toISOString(), { weatherCode });
+  test('snow at night does not label a cloudy day', () => {
+    expect(daylightCode([at(8, 3), at(12, 3), at(16, 2), at(22, 71), at(23, 73)], sunrise, sunset)).toBe(3);
+  });
+  test('different intensities of rain add up against a single cloudy code', () => {
+    expect(daylightCode([at(8, 3), at(9, 3), at(10, 61), at(11, 63), at(12, 61)], sunrise, sunset)).toBe(61);
+  });
+  test('tie → the more severe kind', () => {
+    expect(daylightCode([at(8, 0), at(9, 61)], sunrise, sunset)).toBe(61);
+  });
+  test('nothing to vote on → null', () => {
+    expect(daylightCode([at(8, null), at(23, 61)], sunrise, sunset)).toBeNull();
+    expect(daylightCode([at(8, 61)], null, sunset)).toBeNull();
+  });
+});
+
 describe('buildConsensus', () => {
+  test('the daily condition comes from daylight hours, or from the sources when there are none', () => {
+    const daily = [{
+      date: '2026-07-15', tempMin: 0, tempMax: 9, precipitationSum: 0.4, precipitationProbability: 40, windSpeedMax: 10,
+      weatherCode: 71, sunrise: '2026-07-15T04:00:00.000Z', sunset: '2026-07-15T19:00:00.000Z',
+    }];
+    expect(buildConsensus([src('a', [hour(T0, { weatherCode: 3 }), hour('2026-07-15T22:00:00.000Z', { weatherCode: 71 })], daily)])!.daily[0].weatherCode).toBe(3);
+    expect(buildConsensus([src('a', [], daily)])!.daily[0].weatherCode).toBe(71);
+  });
   test('hourly median aligned on the timestamp, spread and source count', () => {
     const c = buildConsensus([
       src('a', [hour(T0, { temperature: 20, weatherCode: 0 })]),

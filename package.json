@@ -11,6 +11,8 @@
     "icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
+    "@fontsource/barlow": "6.0.2",
+    "@fontsource/barlow-semi-condensed": "6.0.2",
     "leaflet": "1.9.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
