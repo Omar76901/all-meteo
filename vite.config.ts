@@ -63,9 +63,12 @@ export default defineConfig({
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/(api\.open-meteo\.com|api\.met\.no|geocoding-api\.open-meteo\.com|air-quality-api\.open-meteo\.com|api\.bigdatacloud\.net|api\.rainviewer\.com)\//,
-            handler: 'StaleWhileRevalidate',
+            // prima la rete: una risposta dalla cache verrebbe mostrata come "aggiornata adesso",
+            // e senza header Date leggibile (CORS) Workbox non sa quanto è vecchia
+            handler: 'NetworkFirst',
             options: {
               cacheName: 'weather-api',
+              networkTimeoutSeconds: 5, // sotto gli 8 s di fetchJson, così la cache fa in tempo a rispondere
               expiration: { maxEntries: 40, maxAgeSeconds: 3 * 60 * 60 },
             },
           },

@@ -116,7 +116,7 @@ Configured in `vite.config.ts` through `VitePWA`:
 
 | Cache | Matches | Strategy | Limits |
 |---|---|---|---|
-| `weather-api` | Open-Meteo (forecast, geocoding, air quality), MET Norway, BigDataCloud, RainViewer API | StaleWhileRevalidate | 40 entries, 3 h |
+| `weather-api` | Open-Meteo (forecast, geocoding, air quality), MET Norway, BigDataCloud, RainViewer API | NetworkFirst (cache after 5 s or offline) | 40 entries, 3 h |
 | `map-tiles` | Esri basemap, RainViewer radar tiles | CacheFirst | 200 entries, 30 min |
 
 When you add a host to the CSP, also add it to the right pattern here, otherwise it works

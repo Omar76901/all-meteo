@@ -62,9 +62,9 @@ The forecast keeps working with the remaining sources.
 
 ## Old data after a fix is deployed
 
-The app shows the last saved forecast for up to 12 hours while new data loads, and the
-service worker serves API responses stale-while-revalidate. A reload, or waiting for the
-background refresh (every 15 minutes), brings fresh data. To start from scratch, clear the
+The app shows the last saved forecast for up to 12 hours while new data loads. The service
+worker asks the network first and uses its cached API responses only when offline or when the
+network takes more than 5 seconds. To start from scratch, clear the
 site data in the browser settings.
 
 ## CI fails on Bearer after editing a script
