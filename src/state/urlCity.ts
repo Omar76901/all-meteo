@@ -1,6 +1,6 @@
 import type { City } from '../domain/types';
 
-/** Città indicata nell'URL (?lat=..&lon=..&name=..), per link condivisibili e segnalibri. */
+/** City given in the URL (?lat=..&lon=..&name=..), for shareable links and bookmarks. */
 export function getUrlCity(search = window.location.search): City | null {
   const p = new URLSearchParams(search);
   const lat = Number(p.get('lat')), lon = Number(p.get('lon'));
@@ -12,9 +12,9 @@ export function getUrlCity(search = window.location.search): City | null {
 const MAX_NAME = 60;
 
 /**
- * Il nome arriva da un link che chiunque può costruire e viene mostrato come titolo:
- * niente caratteri di controllo e lunghezza da nome di città, così un link non può
- * spacciare messaggi lunghi ("chiama questo numero…") dentro la pagina.
+ * The name comes from a link anyone can craft and is shown as a title:
+ * no control characters and a city-name length, so a link cannot
+ * smuggle long messages ("call this number…") into the page.
  */
 function cleanName(raw: string | null): string {
   // eslint-disable-next-line no-control-regex
@@ -26,7 +26,7 @@ export function cityUrlSearch(c: City): string {
   return '?' + new URLSearchParams({ lat: c.lat.toFixed(4), lon: c.lon.toFixed(4), name: c.name }).toString();
 }
 
-/** Aggiorna l'URL senza aggiungere voci alla cronologia. */
+/** Updates the URL without adding history entries. */
 export function setUrlCity(c: City): void {
   const search = cityUrlSearch(c);
   if (window.location.search !== search) {

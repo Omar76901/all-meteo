@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 import { fetchRadarFrames, formatSpan, radarAge, type RadarFrame } from '../api/rainviewer';
 import { useTheme, type Theme } from '../state/theme';
 
-/** RainViewer pubblica un nuovo frame ogni 10 minuti. */
+/** RainViewer publishes a new frame every 10 minutes. */
 const RADAR_REFRESH_MS = 10 * 60 * 1000;
 
-/** CARTO ora richiede una API key: le basemap Esri Gray Canvas sono senza chiave, in versione scura e chiara. */
+/** CARTO now requires an API key: the Esri Gray Canvas basemaps are keyless and come in dark and light. */
 const esriUrl = (theme: Theme, layer: 'Base' | 'Reference') =>
   `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${theme === 'light' ? 'Light' : 'Dark'}_Gray_${layer}/MapServer/tile/{z}/{y}/{x}`;
 
@@ -34,7 +34,7 @@ export function RadarMap({ lat, lon }: Props) {
     baseRef.current = L.tileLayer(esriUrl(theme, 'Base'), {
       attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap', maxNativeZoom: 16, maxZoom: 12,
     }).addTo(map);
-    // etichette sopra il radar, così i nomi delle città restano leggibili
+    // labels above the radar, so city names stay readable
     map.createPane('labels').style.zIndex = '450';
     map.getPane('labels')!.style.pointerEvents = 'none';
     labelsRef.current = L.tileLayer(esriUrl(theme, 'Reference'), {
@@ -62,14 +62,14 @@ export function RadarMap({ lat, lon }: Props) {
         if (cancelled || !map) return;
         layersRef.current.forEach(l => l.remove());
         layersRef.current = frames.map(f =>
-          // RainViewer serve le tile solo fino a zoom 7: oltre Leaflet ingrandisce quelle
+          // RainViewer only serves tiles up to zoom 7: beyond that Leaflet upscales them
           L.tileLayer(`${host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`, { opacity: 0, maxNativeZoom: 7, maxZoom: 12 }).addTo(map));
         setFrames(frames);
         setPastCount(pastCount);
         setFrameIdx(Math.max(0, pastCount - 1));
         setError(false);
       })
-      // se fallisce un aggiornamento restano i frame già caricati
+      // if a refresh fails, the frames already loaded stay
       .catch(() => { if (!cancelled && layersRef.current.length === 0) setError(true); });
     void load();
     const refresh = setInterval(() => {
@@ -95,7 +95,7 @@ export function RadarMap({ lat, lon }: Props) {
   }, [playing, frames.length]);
 
   useEffect(() => {
-    // dopo il cambio di dimensioni il container va rimisurato
+    // the container must be measured again after resizing
     const t = setTimeout(() => mapRef.current?.invalidateSize(), 50);
     return () => clearTimeout(t);
   }, [expanded]);

@@ -14,7 +14,7 @@ function readJson<T>(key: string, fallback: T): T {
   }
 }
 
-/** I dati salvati possono essere vecchi o alterati: una città senza coordinate valide manderebbe in errore la pagina. */
+/** Saved data may be old or tampered with: a city without valid coordinates would crash the page. */
 export function isCity(v: unknown): v is City {
   const c = v as City;
   return typeof c === 'object' && c !== null && typeof c.name === 'string'
@@ -36,7 +36,7 @@ export function toggleFavorite(c: City): City[] {
   try {
     localStorage.setItem(FAV_KEY, JSON.stringify(next));
   } catch {
-    // localStorage non disponibile/quota superata: ignora, lo stato in memoria resta valido
+    // localStorage unavailable or quota exceeded: ignore, the in-memory state is still valid
   }
   return next;
 }
@@ -50,12 +50,12 @@ export function setLastCity(c: City): void {
   try {
     localStorage.setItem(LAST_KEY, JSON.stringify(c));
   } catch {
-    // localStorage non disponibile/quota superata: ignora
+    // localStorage unavailable or quota exceeded: ignore
   }
 }
 
 const SNAPSHOT_KEY = 'allmeteo:snapshot';
-/** Oltre questa età i dati salvati sono troppo vecchi per essere utili anche come anteprima. */
+/** Past this age, saved data is too old to be useful even as a preview. */
 const SNAPSHOT_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 
 export interface WeatherSnapshot {
@@ -65,14 +65,14 @@ export interface WeatherSnapshot {
   failedSources: { id: string; name: string }[];
 }
 
-/** Forma minima perché il consenso possa lavorarci senza andare in errore. */
+/** Minimum shape the consensus needs to run without errors. */
 function isSnapshotShape(s: WeatherSnapshot): boolean {
   return Array.isArray(s.failedSources) && Array.isArray(s.sources) && s.sources.every(f =>
     typeof f?.sourceId === 'string' && Array.isArray(f.hourly) && Array.isArray(f.daily)
     && f.hourly.every(h => typeof h?.time === 'string'));
 }
 
-/** Ultime previsioni scaricate per questa città, da mostrare subito all'apertura. */
+/** Last forecast downloaded for this city, shown immediately on startup. */
 export function getSnapshot(c: Pick<City, 'lat' | 'lon'>, now = Date.now()): WeatherSnapshot | null {
   const snap = readJson<WeatherSnapshot | null>(SNAPSHOT_KEY, null);
   if (!snap || snap.city !== cityKey(c) || !isSnapshotShape(snap)) return null;
@@ -86,6 +86,6 @@ export function setSnapshot(
   try {
     localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snap));
   } catch {
-    // quota superata: l'anteprima è solo una comodità, si fa senza
+    // quota exceeded: the preview is only a convenience, do without it
   }
 }

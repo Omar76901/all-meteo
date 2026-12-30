@@ -46,8 +46,8 @@ function baseState(overrides: Partial<WeatherState>): WeatherState & { refresh: 
   };
 }
 
-describe('App - errore su refresh con dati stale', () => {
-  test('status error + consenso presente: notice inline, niente pannello grande, dashboard visibile', () => {
+describe('App - refresh error with stale data', () => {
+  test('error with consensus: inline notice, no large panel, dashboard visible', () => {
     useWeatherMock.mockReturnValue(baseState({ status: 'error', consensus, error: 'boom' }));
     render(<App />);
     expect(screen.getByText(/Aggiornamento non riuscito/)).toBeTruthy();
@@ -55,7 +55,7 @@ describe('App - errore su refresh con dati stale', () => {
     expect(screen.getByTestId('current-card')).toBeTruthy();
   });
 
-  test('status error + consenso assente: pannello grande visibile, niente dashboard', () => {
+  test('error without consensus: large panel visible, no dashboard', () => {
     useWeatherMock.mockReturnValue(baseState({ status: 'error', consensus: null, error: 'boom' }));
     render(<App />);
     expect(screen.getByText('boom')).toBeTruthy();

@@ -6,21 +6,21 @@ const roma = { name: 'Roma', lat: 41.8919, lon: 12.5113 };
 
 beforeEach(() => localStorage.clear());
 
-describe('preferiti', () => {
-  test('toggle aggiunge e rimuove, persiste', () => {
+describe('favourites', () => {
+  test('toggle adds and removes, and persists', () => {
     expect(getFavorites()).toEqual([]);
     toggleFavorite(milano);
     toggleFavorite(roma);
     expect(getFavorites().map(c => c.name)).toEqual(['Milano', 'Roma']);
     expect(isFavorite(milano)).toBe(true);
-    toggleFavorite({ ...milano, name: 'MILANO CENTRO' }); // stesse coordinate → stessa città
+    toggleFavorite({ ...milano, name: 'MILANO CENTRO' }); // same coordinates → same city
     expect(getFavorites().map(c => c.name)).toEqual(['Roma']);
   });
-  test('localStorage corrotto → []', () => {
+  test('corrupted localStorage → []', () => {
     localStorage.setItem('allmeteo:favorites', '{non-json');
     expect(getFavorites()).toEqual([]);
   });
-  test('setItem che lancia (quota superata) non propaga l\'errore', () => {
+  test('a throwing setItem (quota exceeded) does not propagate the error', () => {
     const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('quota');
     });
@@ -32,17 +32,17 @@ describe('preferiti', () => {
   });
 });
 
-describe('ultima città', () => {
+describe('last city', () => {
   test('set/get', () => {
     expect(getLastCity()).toBeNull();
     setLastCity(roma);
     expect(getLastCity()!.name).toBe('Roma');
   });
-  test('localStorage corrotto → null', () => {
+  test('corrupted localStorage → null', () => {
     localStorage.setItem('allmeteo:lastCity', '{non-json');
     expect(getLastCity()).toBeNull();
   });
-  test('setItem che lancia (quota superata) non propaga l\'errore', () => {
+  test('a throwing setItem (quota exceeded) does not propagate the error', () => {
     const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('quota');
     });
@@ -54,8 +54,8 @@ describe('ultima città', () => {
   });
 });
 
-describe('anteprima ultime previsioni', () => {
-  test('vale solo per la stessa città e scade dopo 12 ore', () => {
+describe('last forecast preview', () => {
+  test('only valid for the same city and expires after 12 hours', () => {
     const savedAt = new Date('2026-07-15T12:00:00Z');
     setSnapshot(milano, [], [{ id: 'gfs', name: 'GFS (NOAA)' }], savedAt);
     expect(getSnapshot(milano, savedAt.getTime() + 60_000)?.failedSources).toHaveLength(1);
@@ -64,8 +64,8 @@ describe('anteprima ultime previsioni', () => {
   });
 });
 
-describe('dati salvati alterati', () => {
-  test('preferiti e ultima città senza coordinate valide vengono ignorati', () => {
+describe('tampered saved data', () => {
+  test('favourites and last city without valid coordinates are ignored', () => {
     localStorage.setItem('allmeteo:favorites', JSON.stringify([milano, { name: 'x' }, null, { name: 'y', lat: '45', lon: 9 }]));
     expect(getFavorites()).toEqual([milano]);
     localStorage.setItem('allmeteo:favorites', JSON.stringify({ not: 'an array' }));
@@ -73,7 +73,7 @@ describe('dati salvati alterati', () => {
     localStorage.setItem('allmeteo:lastCity', JSON.stringify({ name: 'Roma', lat: 999, lon: 12 }));
     expect(getLastCity()).toBeNull();
   });
-  test('anteprima con forma sbagliata → null invece di un errore più avanti', () => {
+  test('wrongly shaped preview → null instead of an error later on', () => {
     const savedAt = new Date('2026-07-15T12:00:00Z');
     setSnapshot(milano, [], [], savedAt);
     const raw = JSON.parse(localStorage.getItem('allmeteo:snapshot')!);

@@ -16,16 +16,16 @@ describe('radar', () => {
 });
 
 describe('parseRadarFrames', () => {
-  test('frame passati e nowcast, nell\'ordine', () => {
+  test('past and nowcast frames, in order', () => {
     const r = parseRadarFrames(rainviewerFixture);
     expect(r.frames.map(f => f.path)).toEqual(['/v2/radar/1789470000', '/v2/radar/1789470600', '/v2/radar/nowcast_abc']);
     expect(r.pastCount).toBe(2);
   });
-  test('host diverso da quello atteso → errore', () => {
+  test('unexpected host → error', () => {
     expect(() => parseRadarFrames({ ...rainviewerFixture, host: 'https://evil.example' })).toThrow();
     expect(() => parseRadarFrames(null)).toThrow();
   });
-  test('scarta i frame con path o time non validi', () => {
+  test('drops frames with an invalid path or time', () => {
     const r = parseRadarFrames({
       host: 'https://tilecache.rainviewer.com',
       radar: { past: [

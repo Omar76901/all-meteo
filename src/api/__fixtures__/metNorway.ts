@@ -22,7 +22,7 @@ export const metNorwayFixture = {
           next_1_hours: { summary: { symbol_code: 'lightrain' }, details: { precipitation_amount: 0.4 } },
         },
       },
-      { // punto senza next_1_hours (code lontane nel tempo): niente precipitazione/codice
+      { // point without next_1_hours (far end of the series): no precipitation/code
         time: '2026-07-18T12:00:00Z',
         data: { instant: { details: { air_temperature: 19.0 } } },
       },

@@ -17,8 +17,8 @@ export interface ConsensusForecast {
 }
 
 /**
- * Peso nel consenso dei modelli regionali ad alta risoluzione: dove coprono la
- * località prevalgono sui globali, che però restano e smorzano un locale anomalo.
+ * Consensus weight of high-resolution regional models: where they cover the
+ * location they prevail over the global ones, which still dampen an anomalous local model.
  */
 export const LOCAL_WEIGHT = 2;
 
@@ -26,7 +26,7 @@ export interface Weighted { value: number; weight: number }
 
 const unweighted = (values: number[]): Weighted[] => values.map(value => ({ value, weight: 1 }));
 
-/** Mediana pesata; a pesi uguali coincide con la mediana classica (media dei centrali se pari). */
+/** Weighted median; with equal weights it matches the classic median (mean of the middle two if even). */
 export function weightedMedian(items: Weighted[]): number | null {
   if (items.length === 0) return null;
   const s = [...items].sort((a, b) => a.value - b.value);
@@ -42,7 +42,7 @@ export function weightedMedian(items: Weighted[]): number | null {
 
 export const median = (values: number[]) => weightedMedian(unweighted(values));
 
-/** Valore col peso totale maggiore; a parità vince il codice più alto (il più severo). */
+/** Value with the highest total weight; on ties the highest (most severe) code wins. */
 export function weightedMode(items: Weighted[]): number | null {
   if (items.length === 0) return null;
   const totals = new Map<number, number>();
@@ -79,7 +79,7 @@ const DAILY_MEDIAN_KEYS = [
 
 const weightOf = (s: SourceForecast) => (s.local ? LOCAL_WEIGHT : 1);
 
-/** Valori non null di un campo, ciascuno col peso della sua fonte. */
+/** Non-null values of a field, each with its source's weight. */
 function collect<P>(entries: { point: P; weight: number }[], get: (p: P) => number | null): Weighted[] {
   return entries.flatMap(({ point, weight }) => {
     const value = get(point);

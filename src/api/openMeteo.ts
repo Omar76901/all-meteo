@@ -8,9 +8,9 @@ export const OPEN_METEO_MODELS = [
 ] as const;
 
 /**
- * Modelli regionali ad alta risoluzione (1–3 km), affidabili sui primi 2–5 giorni.
- * Richiesti tutti insieme: Open-Meteo omette dalla risposta quelli che non coprono
- * il punto, o li restituisce tutti null (AROME ai bordi del dominio).
+ * High-resolution regional models (1–3 km), reliable for the first 2–5 days.
+ * Requested all together: Open-Meteo omits from the response those that do not cover
+ * the point, or returns them all null (AROME at the edge of its domain).
  */
 export const LOCAL_MODELS = [
   { id: 'icon_2i', name: 'ICON-2I (Italia)', model: 'italia_meteo_arpae_icon_2i' },
@@ -33,7 +33,7 @@ interface OMResponse { timezone?: string; utc_offset_seconds?: number; hourly?: 
 
 const iso = (epoch: number) => new Date(epoch * 1000).toISOString();
 
-/** Con &models= le chiavi possono arrivare suffissate col nome modello: prova entrambe. */
+/** With &models= the keys may be suffixed with the model name: try both. */
 function col(block: Block | undefined, key: string, model: string): (number | null)[] | null {
   const arr = block?.[key] ?? block?.[`${key}_${model}`];
   return Array.isArray(arr) ? arr : null;
@@ -63,7 +63,7 @@ export function parseOpenMeteo(data: unknown, m: OpenMeteoModel): SourceForecast
   }));
 
   const daily: DailyPoint[] = (dy?.time ?? []).map((t, i) => ({
-    // i giorni arrivano come mezzanotte locale in unixtime: in UTC cadrebbero sul giorno prima
+    // days arrive as local midnight in unixtime: in UTC they would fall on the previous day
     date: iso(t + (d.utc_offset_seconds ?? 0)).slice(0, 10),
     tempMin: at(cd('temperature_2m_min'), i),
     tempMax: at(cd('temperature_2m_max'), i),
@@ -84,9 +84,9 @@ const forecastUrl = (models: string, lat: number, lon: number) =>
   `&models=${models}&forecast_days=7&timezone=auto&timeformat=unixtime&wind_speed_unit=kmh`;
 
 /**
- * Estrae i modelli globali da una sola risposta multi-modello. Un modello senza
- * nessuna temperatura (non disponibile in quel momento) viene scartato: chi chiama
- * lo segnala tra le fonti fallite.
+ * Extracts the global models from a single multi-model response. A model without
+ * any temperature (unavailable at that moment) is dropped: the caller
+ * reports it among the failed sources.
  */
 export function parseGlobalModels(data: unknown): SourceForecast[] {
   return OPEN_METEO_MODELS
@@ -100,9 +100,9 @@ export async function fetchGlobalModels(lat: number, lon: number): Promise<Sourc
 }
 
 /**
- * Estrae i modelli locali da una risposta multi-modello. Oltre l'orizzonte del
- * modello le ore sono null e i giorni coperti solo in parte hanno daily null:
- * entrambi vengono scartati, così il consenso usa i globali per il resto.
+ * Extracts the local models from a multi-model response. Beyond the model's
+ * horizon hours are null, and partly covered days have null daily values:
+ * both are dropped, so the consensus uses the global models for the rest.
  */
 export function parseLocalModels(data: unknown): SourceForecast[] {
   return LOCAL_MODELS

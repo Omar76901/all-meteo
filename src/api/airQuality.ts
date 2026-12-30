@@ -12,13 +12,13 @@ const POLLEN = [
 const CURRENT_VARS = ['european_aqi', 'pm2_5', 'pm10', 'ozone', 'nitrogen_dioxide', ...POLLEN.map(([k]) => k)].join(',');
 
 export interface AirQuality {
-  aqi: number | null;                      // indice europeo EAQI
-  maxAqi24h: number | null;                // picco nelle prossime 24 ore
+  aqi: number | null;                      // European index (EAQI)
+  maxAqi24h: number | null;                // peak in the next 24 hours
   pm2_5: number | null;                    // µg/m³
   pm10: number | null;
   ozone: number | null;
   no2: number | null;
-  /** Solo i pollini presenti; vuoto fuori stagione o fuori Europa (dove il modello non c'è). */
+  /** Only the pollens present; empty out of season or outside Europe (not covered by the model). */
   pollen: { name: string; value: number }[];
 }
 
@@ -55,7 +55,7 @@ export async function fetchAirQuality(lat: number, lon: number): Promise<AirQual
   ));
 }
 
-/** Fasce dell'indice europeo di qualità dell'aria (EEA). */
+/** Bands of the European air quality index (EEA). */
 export function aqiLevel(aqi: number): { label: string; className: string } {
   if (aqi <= 20) return { label: 'buona', className: 'text-emerald-400' };
   if (aqi <= 40) return { label: 'discreta', className: 'text-lime-400' };
@@ -65,7 +65,7 @@ export function aqiLevel(aqi: number): { label: string; className: string } {
   return { label: 'pessima', className: 'text-fuchsia-400' };
 }
 
-/** Soglie indicative (granuli/m³) comuni a tutti i pollini: bastano per dire basso/medio/alto. */
+/** Indicative thresholds (grains/m³) shared by all pollens: enough to tell low/medium/high. */
 export function pollenLevel(value: number): { label: string; className: string } {
   if (value < 10) return { label: 'basso', className: 'text-emerald-400' };
   if (value < 50) return { label: 'medio', className: 'text-amber-400' };

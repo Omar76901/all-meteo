@@ -10,7 +10,7 @@ const day: DailyPoint = {
 };
 
 describe('DailyList', () => {
-  test('riga con min/max e probabilità; click espande i dettagli', () => {
+  test('row with min/max and probability; click expands the details', () => {
     render(<DailyList daily={[day]} timezone="Europe/Rome" />);
     expect(screen.getByText('16°')).toBeTruthy();
     expect(screen.getByText('25°')).toBeTruthy();

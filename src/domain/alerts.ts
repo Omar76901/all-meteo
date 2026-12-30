@@ -37,7 +37,7 @@ const STORM_YELLOW = new Set([95]);
 const SNOW_ORANGE = new Set([75, 86]);
 const SNOW_YELLOW = new Set([71, 73, 77, 85]);
 
-/** Allerte derivate dal consenso multi-fonte sulle prossime ore (non bollettini ufficiali). */
+/** Alerts derived from the multi-source consensus for the coming hours (not official warnings). */
 export function deriveAlerts(
   hourly: ConsensusHourlyPoint[], timezone: string | null, units: Units = DEFAULT_UNITS,
 ): WeatherAlert[] {

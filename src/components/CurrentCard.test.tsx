@@ -11,7 +11,7 @@ const current: ConsensusHourlyPoint = {
 };
 
 describe('CurrentCard', () => {
-  test('temperatura arrotondata, condizione, accordo e fonti', () => {
+  test('rounded temperature, condition, agreement and sources', () => {
     render(<CurrentCard current={current} today={undefined} agreement="alto"
       sourcesTotal={4} failedCount={0} cityName="Milano" />);
     expect(screen.getByText('21°')).toBeTruthy();
@@ -20,7 +20,7 @@ describe('CurrentCard', () => {
     expect(screen.getByText('4/4 fonti')).toBeTruthy();
     expect(screen.getByText(/percepita 20°/i)).toBeTruthy();
   });
-  test('fonte mancante → 3/4 fonti', () => {
+  test('missing source → 3/4 sources', () => {
     render(<CurrentCard current={current} today={undefined} agreement="medio"
       sourcesTotal={4} failedCount={1} cityName="Milano" />);
     expect(screen.getByText('3/4 fonti')).toBeTruthy();

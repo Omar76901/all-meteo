@@ -5,8 +5,8 @@ import { describe, expect, test } from 'vitest';
 
 const script = fileURLToPath(new URL('./check-upstreams.mjs', import.meta.url));
 
-/** Lancia lo script vero in un processo a parte, con rete e attese simulate. */
-function run(scenario: { radar: 'asciutto' | 'segnaposto'; rateLimitMs?: number }) {
+/** Runs the real script in a separate process, with simulated network and waits. */
+function run(scenario: { radar: 'dry' | 'placeholder'; rateLimitMs?: number }) {
   const stub = `
     const scenario = ${JSON.stringify(scenario)};
     let clock = 0;
@@ -26,9 +26,9 @@ function run(scenario: { radar: 'asciutto' | 'segnaposto'; rateLimitMs?: number 
       if (url.includes('weather-maps.json'))
         return json({ host: 'https://tilecache.rainviewer.com', radar: { past: [{ time: Date.now() / 1000, path: '/v2/radar/a' }] } });
       if (url.includes('tilecache')) {
-        if (scenario.radar === 'segnaposto') return png('segnaposto');
-        // non piove sul nord Italia (tile trasparenti, identiche) ma altrove sì
-        return png(/\\/7\\/6[78]\\/4[56]\\//.test(url) ? 'trasparente' : url);
+        if (scenario.radar === 'placeholder') return png('placeholder');
+        // dry over northern Italy (transparent, identical tiles) but raining elsewhere
+        return png(/\\/7\\/6[78]\\/4[56]\\//.test(url) ? 'transparent' : url);
       }
       return png(url);
     };`;
@@ -39,24 +39,24 @@ function run(scenario: { radar: 'asciutto' | 'segnaposto'; rateLimitMs?: number 
 }
 
 describe('check-upstreams', () => {
-  test('niente pioggia sul nord Italia: tile vuote identiche non sono un guasto', async () => {
-    const { code, out } = await run({ radar: 'asciutto' });
+  test('no rain over northern Italy: identical empty tiles are not a failure', async () => {
+    const { code, out } = await run({ radar: 'dry' });
     expect(out).toContain('ok    RainViewer radar');
     expect(code).toBe(0);
   });
-  test('stessa immagine ovunque: segnaposto, il check fallisce', async () => {
-    const { code, out } = await run({ radar: 'segnaposto' });
+  test('same image everywhere: placeholder, the check fails', async () => {
+    const { code, out } = await run({ radar: 'placeholder' });
     expect(out).toContain('FAIL  RainViewer radar');
     expect(code).toBe(1);
   });
-  test('429 per limite al minuto: il secondo tentativo aspetta abbastanza', async () => {
-    const { code, out } = await run({ radar: 'asciutto', rateLimitMs: 60_000 });
+  test('429 from the per-minute limit: the second attempt waits long enough', async () => {
+    const { code, out } = await run({ radar: 'dry', rateLimitMs: 60_000 });
     expect(out).toContain('ok    Open-Meteo forecast');
     expect(code).toBe(0);
   });
-  test('429 che non passa: il check fallisce', async () => {
-    const { code, out } = await run({ radar: 'asciutto', rateLimitMs: 3_600_000 });
-    expect(out).toContain('FAIL  Open-Meteo forecast (multi-modello): HTTP 429');
+  test('persistent 429: the check fails', async () => {
+    const { code, out } = await run({ radar: 'dry', rateLimitMs: 3_600_000 });
+    expect(out).toContain('FAIL  Open-Meteo forecast (multi-model): HTTP 429');
     expect(code).toBe(1);
   });
 });

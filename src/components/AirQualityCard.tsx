@@ -13,7 +13,7 @@ export function AirQualityCard({ lat, lon }: Props) {
     setAq(null);
     fetchAirQuality(lat, lon)
       .then(d => { if (!cancelled) setAq(d); })
-      // dato accessorio: se il servizio non risponde il pannello semplicemente non compare
+      // secondary data: if the service does not answer, the panel simply does not appear
       .catch(() => {});
     return () => { cancelled = true; };
   }, [lat, lon]);

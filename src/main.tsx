@@ -6,21 +6,21 @@ import App from './App.tsx'
 import { ThemeProvider } from './state/theme.tsx'
 import { UnitsProvider } from './state/units.tsx'
 
-// GitHub Pages non permette l'header frame-ancestors (e nel <meta> CSP viene ignorato):
-// dentro un iframe di un altro sito l'app non parte, contro il clickjacking
-// (es. il pulsante 📍 che chiede la posizione cliccato con l'inganno)
+// GitHub Pages does not allow the frame-ancestors header (and it is ignored in the CSP <meta>):
+// inside another site's iframe the app does not start, to prevent clickjacking
+// (e.g. tricking the user into clicking the 📍 button that asks for the location)
 const framed = (() => {
   try {
     return window.top !== window.self;
   } catch {
-    return true; // accesso a window.top negato: siamo in un frame di un'altra origine
+    return true; // access to window.top denied: we are in a cross-origin frame
   }
 })();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {framed ? (
-      // indirizzo fisso dell'app, non l'URL corrente: chi incornicia la pagina ne controlla i parametri
+      // the app's fixed address, not the current URL: whoever frames the page controls its parameters
       <a href={import.meta.env.BASE_URL} target="_blank" rel="noopener noreferrer" className="block p-8 text-center text-sky-400">
         Apri allMeteo in una nuova scheda
       </a>

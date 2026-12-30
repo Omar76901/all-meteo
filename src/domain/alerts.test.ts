@@ -13,67 +13,67 @@ const hour = (i: number, over: Partial<ConsensusHourlyPoint>): ConsensusHourlyPo
 const calm = Array.from({ length: 12 }, (_, i) => hour(i, {}));
 
 describe('deriveAlerts', () => {
-  test('condizioni tranquille → nessuna allerta', () => {
+  test('calm conditions → no alerts', () => {
     expect(deriveAlerts(calm, 'Europe/Rome')).toEqual([]);
     expect(deriveAlerts([], 'Europe/Rome')).toEqual([]);
   });
 
-  test('caldo: 36° giallo, 38° arancione, 41° rosso', () => {
+  test('heat: 36° yellow, 38° orange, 41° red', () => {
     expect(deriveAlerts([hour(0, { temperature: 36 })], null)[0]).toMatchObject({ id: 'caldo', severity: 'giallo' });
     expect(deriveAlerts([hour(0, { temperature: 38 })], null)[0]).toMatchObject({ id: 'caldo', severity: 'arancione' });
     expect(deriveAlerts([hour(0, { temperature: 41 })], null)[0]).toMatchObject({ id: 'caldo', severity: 'rosso' });
   });
 
-  test('gelo: -6° giallo, -12° arancione, -16° rosso', () => {
+  test('frost: -6° yellow, -12° orange, -16° red', () => {
     expect(deriveAlerts([hour(0, { temperature: -6 })], null)[0]).toMatchObject({ id: 'gelo', severity: 'giallo' });
     expect(deriveAlerts([hour(0, { temperature: -12 })], null)[0]).toMatchObject({ id: 'gelo', severity: 'arancione' });
     expect(deriveAlerts([hour(0, { temperature: -16 })], null)[0]).toMatchObject({ id: 'gelo', severity: 'rosso' });
   });
 
-  test('vento e raffiche', () => {
+  test('wind and gusts', () => {
     expect(deriveAlerts([hour(0, { windSpeed: 55 })], null)[0]).toMatchObject({ id: 'vento', severity: 'giallo' });
     expect(deriveAlerts([hour(0, { windSpeed: 75 })], null)[0]).toMatchObject({ id: 'vento', severity: 'arancione' });
     expect(deriveAlerts([hour(0, { windGusts: 95 })], null)[0]).toMatchObject({ id: 'raffiche', severity: 'arancione' });
   });
 
-  test('pioggia intensa dal rateo orario', () => {
+  test('heavy rain from the hourly rate', () => {
     expect(deriveAlerts([hour(0, { precipitation: 7 })], null)[0]).toMatchObject({ id: 'pioggia', severity: 'giallo' });
     expect(deriveAlerts([hour(0, { precipitation: 31 })], null)[0]).toMatchObject({ id: 'pioggia', severity: 'rosso' });
   });
 
-  test('temporali dal weatherCode: 95 giallo, 96/99 arancione (grandine)', () => {
+  test('thunderstorms from weatherCode: 95 yellow, 96/99 orange (hail)', () => {
     expect(deriveAlerts([hour(0, { weatherCode: 95 })], null)[0]).toMatchObject({ id: 'temporali', severity: 'giallo' });
     expect(deriveAlerts([hour(0, { weatherCode: 99 })], null)[0]).toMatchObject({ id: 'temporali', severity: 'arancione' });
   });
 
-  test('neve: 73 giallo, 75 arancione', () => {
+  test('snow: 73 yellow, 75 orange', () => {
     expect(deriveAlerts([hour(0, { weatherCode: 73 })], null)[0]).toMatchObject({ id: 'neve', severity: 'giallo' });
     expect(deriveAlerts([hour(0, { weatherCode: 75 })], null)[0]).toMatchObject({ id: 'neve', severity: 'arancione' });
   });
 
-  test('UV: 8 giallo, 11 rosso', () => {
+  test('UV: 8 yellow, 11 red', () => {
     expect(deriveAlerts([hour(0, { uvIndex: 8 })], null)[0]).toMatchObject({ id: 'uv', severity: 'giallo' });
     expect(deriveAlerts([hour(0, { uvIndex: 11 })], null)[0]).toMatchObject({ id: 'uv', severity: 'rosso' });
   });
 
-  test('ordinate per gravità: rosso prima di giallo', () => {
+  test('sorted by severity: red before yellow', () => {
     const alerts = deriveAlerts([hour(0, { temperature: 41, uvIndex: 8 })], null);
     expect(alerts.map(a => a.severity)).toEqual(['rosso', 'giallo']);
   });
 
-  test('la descrizione indica quando (giorno e ora)', () => {
+  test('the description says when (day and time)', () => {
     const a = deriveAlerts([hour(5, { temperature: 36 })], 'Europe/Rome')[0];
     expect(a.description).toMatch(/mer 15/);
     expect(a.description).toContain('36°');
   });
 
-  test('valori null ignorati senza errori', () => {
+  test('null values are ignored without errors', () => {
     expect(deriveAlerts([hour(0, { temperature: null, windSpeed: null, windGusts: null, precipitation: null, uvIndex: null, weatherCode: null })], null)).toEqual([]);
   });
 });
 
-describe('deriveAlerts con altre unità', () => {
-  test('soglie sui dati in °C e km/h, testo nelle unità scelte', () => {
+describe('deriveAlerts with other units', () => {
+  test('thresholds on °C and km/h data, text in the chosen units', () => {
     const [heat] = deriveAlerts([hour(0, { temperature: 36 })], null, { temp: 'F', wind: 'kmh' });
     expect(heat.description).toMatch(/^fino a 97°/);
     const [wind] = deriveAlerts([hour(0, { windSpeed: 54 })], null, { temp: 'C', wind: 'ms' });

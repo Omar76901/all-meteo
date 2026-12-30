@@ -20,7 +20,7 @@ import { getUrlCity, setUrlCity } from './state/urlCity';
 import { useWeather } from './state/useWeather';
 
 export default function App() {
-  // un link con la città nell'URL vince sull'ultima città usata
+  // a link with the city in the URL wins over the last city used
   const [city, setCity] = useState<City | null>(() => getUrlCity() ?? getLastCity());
   const weather = useWeather(city);
   const { consensus } = weather;
@@ -43,7 +43,7 @@ export default function App() {
       today?.sunset ? new Date(today.sunset) : null,
     );
     const gradient = gradientFor(category, phase);
-    // nel tema chiaro il gradiente del meteo resta come tinta sotto un velo chiaro
+    // in the light theme the weather gradient stays as a tint under a light veil
     return theme === 'light'
       ? `linear-gradient(rgb(241 245 249 / 0.82), rgb(241 245 249 / 0.82)), ${gradient}`
       : gradient;

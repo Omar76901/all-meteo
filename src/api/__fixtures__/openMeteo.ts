@@ -27,7 +27,7 @@ export const openMeteoFixture = {
   },
 };
 
-/** Come sopra ma con chiavi suffissate dal modello e senza uv_index (caso ECMWF). */
+/** As above but with model-suffixed keys and no uv_index (ECMWF case). */
 export const openMeteoSuffixedFixture = {
   latitude: 45.46, longitude: 9.19, timezone: 'Europe/Rome',
   hourly: {
@@ -40,8 +40,8 @@ export const openMeteoSuffixedFixture = {
 };
 
 /**
- * Risposta multi-modello dei locali: ICON-2I copre 2 ore su 3 e un giorno pieno,
- * AROME c'è ma tutto null (bordo dominio), gli altri modelli sono omessi.
+ * Multi-model response for local models: ICON-2I covers 2 hours out of 3 and one full day,
+ * AROME is present but all null (domain edge), the other models are omitted.
  */
 export const localModelsFixture = {
   latitude: 38.12, longitude: 13.36, timezone: 'Europe/Rome',

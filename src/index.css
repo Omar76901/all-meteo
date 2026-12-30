@@ -7,9 +7,9 @@
 html { color-scheme: dark; }
 
 /*
- * Tema chiaro: invece di duplicare le classi in ogni componente si ridefinisce la palette.
- * La scala slate si inverte (950 ↔ 50, 900 ↔ 100, …) e le tinte d'accento chiare
- * (300/400, pensate per lo sfondo scuro) prendono i toni scuri 800/700, leggibili sul chiaro.
+ * Light theme: the palette is redefined instead of duplicating classes in every component.
+ * The slate scale is inverted (950 ↔ 50, 900 ↔ 100, …) and the light accent shades
+ * (300/400, meant for a dark background) take the dark 800/700 tones, readable on light.
  */
 html[data-theme="light"] {
   color-scheme: light;

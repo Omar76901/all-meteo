@@ -8,7 +8,7 @@ const mockFetch = (body: unknown) =>
 afterEach(() => vi.unstubAllGlobals());
 
 describe('searchCities', () => {
-  test('mappa i risultati in City con regione', async () => {
+  test('maps results to City with region', async () => {
     mockFetch(geocodingFixture);
     const cities = await searchCities('mila');
     expect(cities).toEqual([
@@ -17,7 +17,7 @@ describe('searchCities', () => {
     ]);
     expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain('language=it');
   });
-  test('query corta → [] senza fetch', async () => {
+  test('short query → [] without fetching', async () => {
     mockFetch(geocodingFixture);
     expect(await searchCities('m')).toEqual([]);
     expect(fetch).not.toHaveBeenCalled();

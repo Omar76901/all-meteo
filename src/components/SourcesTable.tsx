@@ -15,7 +15,7 @@ const fmt = (v: number | null | undefined, unit = '') => (v == null ? '–' : `$
 
 export function SourcesTable({ sources, failed, consensus }: Props) {
   const { units } = useUnits();
-  // qui una cifra decimale: servono a vedere quanto si discostano le fonti
+  // one decimal here, to show how far apart the sources are
   const temp = (v: number | null | undefined) => fmt(v == null ? v : convertTemp(v, units.temp), '°');
   const wind = (v: number | null | undefined) => fmt(v == null ? v : convertWind(v, units.wind), ` ${WIND_LABEL[units.wind]}`);
   const nowIdx = currentHourIndex(consensus.hourly.map(h => h.time));

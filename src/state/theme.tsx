@@ -36,7 +36,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    // il CSS (index.css) ridefinisce la palette in base a questo attributo
+    // the CSS (index.css) redefines the palette based on this attribute
     document.documentElement.dataset.theme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[theme]);
   }, [theme]);
@@ -46,7 +46,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(THEME_KEY, s);
     } catch {
-      // localStorage non disponibile: la scelta vale fino alla chiusura
+      // localStorage unavailable: the choice lasts until the page is closed
     }
   };
 

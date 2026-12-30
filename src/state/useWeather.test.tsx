@@ -33,7 +33,7 @@ beforeEach(() => localStorage.clear());
 const milano = { name: 'Milano', lat: 45.4643, lon: 9.1895 };
 
 describe('useWeather', () => {
-  test('carica e produce consenso', async () => {
+  test('loads and builds the consensus', async () => {
     fetchAllSources.mockResolvedValue({ ok: [okSource], failed: [{ id: 'gfs', name: 'GFS (NOAA)' }] });
     const { result } = renderHook(() => useWeather(milano));
     expect(result.current.status).toBe('loading');
@@ -42,17 +42,17 @@ describe('useWeather', () => {
     expect(result.current.failedSources).toEqual([{ id: 'gfs', name: 'GFS (NOAA)' }]);
     expect(result.current.updatedAt).toBeInstanceOf(Date);
   });
-  test('tutte le fonti giù → error', async () => {
+  test('all sources down → error', async () => {
     fetchAllSources.mockResolvedValue({ ok: [], failed: [{ id: 'ecmwf', name: 'ECMWF' }] });
     const { result } = renderHook(() => useWeather(milano));
     await waitFor(() => expect(result.current.status).toBe('error'));
     expect(result.current.error).toBe('Nessuna fonte meteo raggiungibile');
   });
-  test('senza città resta idle', async () => {
+  test('stays idle without a city', async () => {
     const { result } = renderHook(() => useWeather(null));
     expect(result.current.status).toBe('idle');
   });
-  test('refresh richiama il fetch', async () => {
+  test('refresh fetches again', async () => {
     fetchAllSources.mockResolvedValue({ ok: [okSource], failed: [] });
     const { result } = renderHook(() => useWeather(milano));
     await waitFor(() => expect(result.current.status).toBe('ready'));
@@ -61,7 +61,7 @@ describe('useWeather', () => {
     expect(fetchAllSources.mock.calls.length).toBe(calls + 1);
   });
 
-  test('nessun flicker di loading su refresh', async () => {
+  test('no loading flicker on refresh', async () => {
     fetchAllSources.mockResolvedValue({ ok: [okSource], failed: [] });
     const { result } = renderHook(() => useWeather(milano));
     await waitFor(() => expect(result.current.status).toBe('ready'));
@@ -80,7 +80,7 @@ describe('useWeather', () => {
     expect(result.current.status).toBe('ready');
   });
 
-  test('auto-refresh rispetta la visibilità del documento', async () => {
+  test('auto-refresh respects document visibility', async () => {
     vi.useFakeTimers();
     try {
       fetchAllSources.mockResolvedValue({ ok: [okSource], failed: [] });
@@ -102,7 +102,7 @@ describe('useWeather', () => {
     }
   });
 
-  test('scarta la risposta stale al cambio città in volo', async () => {
+  test('drops the stale response when the city changes mid-flight', async () => {
     let resolveA: (v: unknown) => void;
     const pA = new Promise(r => { resolveA = r; });
     fetchAllSources.mockReturnValueOnce(pA);
@@ -125,7 +125,7 @@ describe('useWeather', () => {
 
     expect(result.current.consensus!.hourly[0].temperature).toBe(99);
   });
-  test('al cambio città non restano i dati della città precedente, nemmeno se il fetch fallisce', async () => {
+  test('on city change the previous city\'s data does not linger, even if the fetch fails', async () => {
     fetchAllSources.mockResolvedValueOnce({ ok: [makeSource(5)], failed: [] });
     const roma = { name: 'Roma', lat: 41.9028, lon: 12.4964 };
     const { result, rerender } = renderHook(({ city }) => useWeather(city), { initialProps: { city: milano } });
@@ -141,7 +141,7 @@ describe('useWeather', () => {
     expect(result.current.status).toBe('error');
     expect(result.current.consensus).toBeNull();
   });
-  test('al cambio città mostra subito le previsioni salvate, poi le aggiorna', async () => {
+  test('on city change shows the saved forecast immediately, then refreshes it', async () => {
     setSnapshot(milano, [makeSource(5)], [], new Date());
     let resolve: (v: unknown) => void;
     fetchAllSources.mockReturnValueOnce(new Promise(r => { resolve = r; }));
@@ -151,7 +151,7 @@ describe('useWeather', () => {
     await act(async () => resolve({ ok: [makeSource(7)], failed: [] }));
     expect(result.current.consensus!.hourly[0].temperature).toBe(7);
   });
-  test('salva le previsioni scaricate per la prossima apertura', async () => {
+  test('saves the downloaded forecast for the next start', async () => {
     fetchAllSources.mockResolvedValue({ ok: [makeSource(12)], failed: [] });
     const { result } = renderHook(() => useWeather(milano));
     await waitFor(() => expect(result.current.status).toBe('ready'));

@@ -12,7 +12,7 @@ interface Props { hourly: ConsensusHourlyPoint[]; startIdx: number; timezone: st
 
 const round1 = (v: number) => Math.round(v * 10) / 10;
 
-/** I colori SVG di recharts sono attributi, non CSS: le variabili del tema non arrivano, servono due palette. */
+/** Recharts SVG colours are attributes, not CSS: theme variables do not reach them, so two palettes are needed. */
 const PALETTE: Record<Theme, Record<string, string>> = {
   dark: {
     axis: '#475569', grid: '#1e293b', tipBg: '#0f172a', tipBorder: '#334155', tipLabel: '#94a3b8',
@@ -43,8 +43,8 @@ export function ChartsSection({ hourly, startIdx, timezone }: Props) {
   } as const;
   const temp = (v: number | null) => (v === null ? null : convertTemp(v, units.temp));
   const wind = (v: number | null) => (v === null ? null : convertWind(v, units.wind));
-  // L'asse X usa l'ISO completo come chiave: le sole ore si ripetono su 48h e
-  // farebbero agganciare tooltip/dot alla prima occorrenza duplicata.
+  // The X axis uses the full ISO time as key: bare hours repeat over 48h and
+  // would make the tooltip/dot snap to the first duplicate.
   const data = hourly.slice(startIdx, startIdx + 48).map(h => {
     const temps = Object.values(h.temperatureBySource)
       .filter((v): v is number => v !== null)

@@ -9,20 +9,20 @@ afterEach(cleanup);
 beforeEach(() => localStorage.clear());
 
 describe('Header', () => {
-  test('mostra brand, ricerca e GPS', () => {
+  test('shows brand, search and GPS', () => {
     render(<Header city={null} onSelectCity={() => {}} />);
     expect(screen.getByText('allMeteo')).toBeTruthy();
     expect(screen.getByLabelText('Cerca città')).toBeTruthy();
     expect(screen.getByLabelText('Usa la mia posizione')).toBeTruthy();
   });
-  test('con città mostra il toggle preferito', () => {
+  test('shows the favourite toggle when a city is set', () => {
     render(<Header city={{ name: 'Milano', lat: 45.46, lon: 9.19 }} onSelectCity={() => {}} />);
     expect(screen.getByLabelText('Aggiungi ai preferiti')).toBeTruthy();
   });
 });
 
-describe('Header · unità', () => {
-  test('i pulsanti cambiano e ricordano le unità', () => {
+describe('Header · units', () => {
+  test('the buttons change and remember the units', () => {
     render(<UnitsProvider><Header city={null} onSelectCity={() => {}} /></UnitsProvider>);
     fireEvent.click(screen.getByLabelText(/Unità temperatura: °C/));
     fireEvent.click(screen.getByLabelText(/Unità vento: km\/h/));
@@ -32,8 +32,8 @@ describe('Header · unità', () => {
   });
 });
 
-describe('Header · tema', () => {
-  test('scuro → chiaro → sistema, applicato alla pagina e ricordato', () => {
+describe('Header · theme', () => {
+  test('dark → light → system, applied to the page and remembered', () => {
     render(<ThemeProvider><Header city={null} onSelectCity={() => {}} /></ThemeProvider>);
     expect(document.documentElement.dataset.theme).toBe('dark');
     fireEvent.click(screen.getByLabelText(/Tema: scuro/));
@@ -44,8 +44,8 @@ describe('Header · tema', () => {
   });
 });
 
-describe('Header · posizione GPS', () => {
-  test('arrotonda le coordinate a ~1 km prima di usarle', async () => {
+describe('Header · GPS position', () => {
+  test('rounds coordinates to ~1 km before using them', async () => {
     const getCurrentPosition = vi.fn((ok: PositionCallback) =>
       ok({ coords: { latitude: 45.698312, longitude: 9.677345 } } as GeolocationPosition));
     vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition } });
