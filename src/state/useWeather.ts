@@ -35,7 +35,8 @@ export function useWeather(city: City | null): WeatherState & { refresh: () => v
     const seq = ++requestSeq.current;
     const key = `${lat},${lon}`;
     // al cambio città mostra subito le ultime previsioni salvate, se ci sono, mentre arrivano le nuove
-    const snapshot = shownCity.current !== key ? getSnapshot({ lat, lon }) : null;
+    const cityChanged = shownCity.current !== key;
+    const snapshot = cityChanged ? getSnapshot({ lat, lon }) : null;
     const fromSnapshot = snapshot && buildConsensus(snapshot.sources);
     shownCity.current = key;
     if (snapshot && fromSnapshot) {
@@ -43,6 +44,9 @@ export function useWeather(city: City | null): WeatherState & { refresh: () => v
         status: 'ready', consensus: fromSnapshot, sources: snapshot.sources, failedSources: snapshot.failedSources,
         updatedAt: new Date(snapshot.savedAt), error: null,
       });
+    } else if (cityChanged) {
+      // i dati della città precedente comparirebbero sotto il nome di quella nuova
+      setState({ ...IDLE, status: 'loading' });
     } else {
       setState(s => ({ ...s, status: s.consensus ? s.status : 'loading', error: null }));
     }

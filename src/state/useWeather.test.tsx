@@ -125,6 +125,22 @@ describe('useWeather', () => {
 
     expect(result.current.consensus!.hourly[0].temperature).toBe(99);
   });
+  test('al cambio città non restano i dati della città precedente, nemmeno se il fetch fallisce', async () => {
+    fetchAllSources.mockResolvedValueOnce({ ok: [makeSource(5)], failed: [] });
+    const roma = { name: 'Roma', lat: 41.9028, lon: 12.4964 };
+    const { result, rerender } = renderHook(({ city }) => useWeather(city), { initialProps: { city: milano } });
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+
+    let resolve: (v: unknown) => void;
+    fetchAllSources.mockReturnValueOnce(new Promise(r => { resolve = r; }));
+    rerender({ city: roma });
+    expect(result.current.status).toBe('loading');
+    expect(result.current.consensus).toBeNull();
+
+    await act(async () => resolve({ ok: [], failed: [{ id: 'global', name: 'Modelli globali' }] }));
+    expect(result.current.status).toBe('error');
+    expect(result.current.consensus).toBeNull();
+  });
   test('al cambio città mostra subito le previsioni salvate, poi le aggiorna', async () => {
     setSnapshot(milano, [makeSource(5)], [], new Date());
     let resolve: (v: unknown) => void;
