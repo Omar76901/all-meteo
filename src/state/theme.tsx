@@ -5,7 +5,7 @@ export type Theme = 'dark' | 'light';
 
 export const THEME_SETTINGS: ThemeSetting[] = ['dark', 'light', 'auto'];
 const THEME_KEY = 'allmeteo:theme';
-const THEME_COLOR: Record<Theme, string> = { dark: '#0b1120', light: '#f1f5f9' };
+const THEME_COLOR: Record<Theme, string> = { dark: '#11191d', light: '#e9eeed' };
 
 function readSetting(): ThemeSetting {
   try {

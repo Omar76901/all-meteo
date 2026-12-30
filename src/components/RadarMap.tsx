@@ -1,10 +1,11 @@
 import L from 'leaflet';
 import { useEffect, useRef, useState } from 'react';
 import { fetchRadarFrames, formatSpan, radarAge, type RadarFrame } from '../api/rainviewer';
-import { LOCALE } from '../i18n';
+import { formatTime } from '../domain/timeUtils';
 import { startAutoRefresh } from '../state/autoRefresh';
 import { useI18n } from '../state/i18n';
 import { useTheme, type Theme } from '../state/theme';
+import { Icon } from './Icon';
 
 /** RainViewer publishes a new frame every 10 minutes. */
 const RADAR_REFRESH_MS = 10 * 60 * 1000;
@@ -13,9 +14,9 @@ const RADAR_REFRESH_MS = 10 * 60 * 1000;
 const esriUrl = (theme: Theme, layer: 'Base' | 'Reference') =>
   `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${theme === 'light' ? 'Light' : 'Dark'}_Gray_${layer}/MapServer/tile/{z}/{y}/{x}`;
 
-interface Props { lat: number; lon: number }
+interface Props { lat: number; lon: number; timezone: string | null }
 
-export function RadarMap({ lat, lon }: Props) {
+export function RadarMap({ lat, lon, timezone }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markerRef = useRef<L.CircleMarker | null>(null);
@@ -45,7 +46,7 @@ export function RadarMap({ lat, lon }: Props) {
       pane: 'labels', maxNativeZoom: 16, maxZoom: 12,
     }).addTo(map);
     markerRef.current = L.circleMarker([lat, lon], {
-      radius: 7, color: '#e0f2fe', weight: 2, fillColor: '#0ea5e9', fillOpacity: 0.9,
+      radius: 7, color: '#ffffff', weight: 2, fillColor: '#d9732b', fillOpacity: 1,
     }).addTo(map);
     mapRef.current = map;
 
@@ -106,59 +107,38 @@ export function RadarMap({ lat, lon }: Props) {
   }, [expanded]);
 
   const frame = frames[frameIdx];
-  const frameLabel = frame
-    ? new Intl.DateTimeFormat(LOCALE[lang], { hour: '2-digit', minute: '2-digit' }).format(new Date(frame.time * 1000))
-    : '…';
+  const frameLabel = frame ? formatTime(new Date(frame.time * 1000).toISOString(), timezone, lang) : '…';
   const latest = pastCount > 0 ? frames[pastCount - 1] : undefined;
   const age = latest ? radarAge(latest.time, now) : null;
 
   return (
-    <section className={expanded ? 'fixed inset-0 z-50 bg-slate-950 p-3 flex flex-col gap-2' : 'panel'}>
-      <div className="flex items-center justify-between">
-        <p className="panel-title !mb-0">
-          {t.radar.title} · {error ? t.radar.unavailable : frameLabel}
+    <section className={`wide radar ${expanded ? 'is-expanded' : ''}`}>
+      <div className="radar-head">
+        <h2>{t.radar.title}</h2>
+        <p className="muted">
+          {error ? t.radar.unavailable : frameLabel}
           {age && !error && (
-            <span className={age.stale ? 'text-amber-400' : 'text-slate-500'}>
-              {' · '}{t.radar.latest} {age.minutes < 1 ? t.radar.justNow : t.radar.minutesAgo(age.minutes)}{age.stale && ` ${t.radar.late}`}
+            <span className={age.stale ? 'is-late' : undefined}>
+              {', '}{t.radar.latest} {age.minutes < 1 ? t.radar.justNow : t.radar.minutesAgo(age.minutes)}{age.stale && ` ${t.radar.late}`}
             </span>
           )}
         </p>
-        <div className="flex gap-2">
-          {!error && (
-            <button
-              onClick={() => setPlaying(p => !p)}
-              aria-label={playing ? t.radar.pause : t.radar.play}
-              className="px-2 py-1 rounded border border-slate-700 text-xs hover:border-sky-500"
-            >
-              {playing ? '⏸' : '▶'}
-            </button>
-          )}
-          <button
-            onClick={() => setExpanded(e => !e)}
-            aria-label={expanded ? t.radar.close : t.radar.expand}
-            className="px-2 py-1 rounded border border-slate-700 text-xs hover:border-sky-500"
-          >
-            {expanded ? '✕' : '⛶'}
+        {!error && (
+          <button onClick={() => setPlaying(p => !p)} aria-label={playing ? t.radar.pause : t.radar.play} className="btn btn-icon">
+            <Icon name={playing ? 'pause' : 'play'} />
           </button>
-        </div>
+        )}
+        <button onClick={() => setExpanded(e => !e)} aria-label={expanded ? t.radar.close : t.radar.expand} className="btn btn-icon">
+          <Icon name={expanded ? 'close' : 'expand'} />
+        </button>
       </div>
-      <div className={expanded ? 'relative flex-1' : 'relative h-64'}>
-        <div ref={containerRef} className="absolute inset-0 rounded-lg" />
-        {!expanded && !error && (
-          <button
-            aria-label={t.radar.fullscreen}
-            className="absolute inset-0 z-[400] cursor-zoom-in"
-            onClick={() => setExpanded(true)}
-          />
-        )}
-        {error && (
-          <p className="absolute inset-0 flex items-center justify-center text-sm text-slate-500">
-            {t.radar.unavailableLong}
-          </p>
-        )}
+      <div className="radar-map">
+        <div ref={containerRef} className="radar-canvas" />
+        {!expanded && !error && <button aria-label={t.radar.fullscreen} className="radar-open" onClick={() => setExpanded(true)} />}
+        {error && <p className="radar-error">{t.radar.unavailableLong}</p>}
       </div>
       {!error && frames.length > 0 && (
-        <div className="pt-2">
+        <div className="radar-timeline">
           <input
             type="range"
             min={0}
@@ -167,9 +147,8 @@ export function RadarMap({ lat, lon }: Props) {
             value={frameIdx}
             aria-label={t.radar.timeline}
             onChange={e => { setPlaying(false); setFrameIdx(Number(e.target.value)); }}
-            className="w-full accent-sky-500 cursor-pointer"
           />
-          <div className="flex justify-between text-[9px] text-slate-500 uppercase tracking-wider">
+          <div>
             <span>{latest ? formatSpan(latest.time - frames[0].time) : ''}</span>
             <span>{frameIdx < pastCount ? t.radar.observed : t.radar.forecast}</span>
             <span>{frames.length > pastCount ? '+30min' : t.radar.now}</span>

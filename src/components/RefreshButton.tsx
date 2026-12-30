@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Messages } from '../i18n';
 import { useI18n } from '../state/i18n';
+import { Icon } from './Icon';
 
 interface Props { updatedAt: Date | null; refreshing: boolean; onRefresh: () => void }
 
@@ -21,14 +22,9 @@ export function RefreshButton({ updatedAt, refreshing, onRefresh }: Props) {
   }, []);
 
   return (
-    <button
-      onClick={onRefresh}
-      disabled={refreshing}
-      title={t.refresh.button}
-      className="px-3 py-2 rounded-lg border border-slate-700 bg-slate-900/80 text-sm hover:border-sky-500 disabled:opacity-60"
-    >
-      <span aria-hidden className={`inline-block mr-1.5 ${refreshing ? 'animate-spin motion-reduce:animate-none' : ''}`}>↻</span>
-      {refreshing ? t.refresh.busy : updatedAt ? ageLabel(updatedAt, Date.now(), t) : t.refresh.button}
+    <button onClick={onRefresh} disabled={refreshing} title={t.refresh.button} className="btn refresh">
+      <Icon name="refresh" className={refreshing ? 'is-busy' : ''} />
+      <span>{refreshing ? t.refresh.busy : updatedAt ? ageLabel(updatedAt, Date.now(), t) : t.refresh.button}</span>
     </button>
   );
 }

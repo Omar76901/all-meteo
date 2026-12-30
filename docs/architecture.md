@@ -40,7 +40,7 @@ components → state → api/domain. `domain/` never imports from React or from 
 | Folder | Responsibility | React? | Network? |
 |---|---|---|---|
 | `src/api/` | One module per external service: build the URL, fetch, **normalise** the response into the shared types | no | yes |
-| `src/domain/` | Pure functions: consensus, alerts, units, weather codes, backgrounds, time formatting | no | no |
+| `src/domain/` | Pure functions: consensus, alerts, units, weather codes, landscape, days, time formatting | no | no |
 | `src/state/` | Hooks and contexts: weather loading, persisted settings, units, theme, URL sync | yes | via `api/` |
 | `src/components/` | Presentational React components, one panel per file | yes | only `AirQualityCard` and `RadarMap` fetch their own data |
 
@@ -112,6 +112,7 @@ delay or break the main forecast:
 | `allmeteo:snapshot` | `state/settings.ts` | Last successful fetch for one city (sources + failures + timestamp) |
 | `allmeteo:units` | `state/units.tsx` | `{ temp: 'C' \| 'F', wind: 'kmh' \| 'ms' \| 'kn' \| 'mph' }` |
 | `allmeteo:theme` | `state/theme.tsx` | `'dark' \| 'light' \| 'auto'` |
+| `allmeteo:lang` | `i18n/index.ts` | `'en' \| 'it'` |
 
 Every read and write is wrapped in `try/catch`: in private mode or with storage full the
 app keeps working, it simply forgets.
@@ -122,25 +123,21 @@ defaults, °C, km/h and dark theme.
 
 ## Theming
 
-The light theme does not duplicate any Tailwind class. `ThemeProvider` sets
-`data-theme="light"` on `<html>`, and `src/index.css` redefines the Tailwind v4 palette
-variables under that selector:
+`src/index.css` declares every colour once as a CSS variable (`--bg`, `--ink`, `--line`,
+`--temp`, `--rain`, `--aqi-0` … `--aqi-5`). `ThemeProvider` sets `data-theme` on `<html>`, and
+the light theme only redefines those variables. Components, SVG drawings and Recharts all use
+`var(--…)`, so none of them needs to know which theme is active.
 
-- the **slate scale is inverted** (`slate-950` ↔ `slate-50`, `900` ↔ `100`, …), so
-  dark panels become light panels and light text becomes dark text;
-- the **light accent shades** (`amber/sky/emerald/rose/… 300` and `400`), chosen for a
-  dark background, take the darker `700`/`800` tones so they stay readable.
+Two things do not follow the variables: the Esri basemap (`RadarMap.tsx` picks the dark or
+light tiles) and the weather landscape, whose colours depend on weather and time of day.
 
-Two places cannot use CSS variables and switch explicitly on the theme:
-the Recharts colours (SVG attributes) in `ChartsSection.tsx` and the Esri basemap URL
-(dark or light gray) in `RadarMap.tsx`. The weather-dependent background gradient is
-kept in light mode under a semi-transparent light veil.
+The Barlow fonts are self-hosted through `@fontsource`, in keeping with `font-src 'self'`.
 
 ## Offline and PWA
 
 `vite-plugin-pwa` generates a Workbox service worker that:
 
-- **precaches** the app shell (HTML, JS, CSS, icons, manifest), so the app opens offline;
+- **precaches** the app shell (HTML, JS, CSS, icons, manifest, basic Latin fonts), so the app opens offline;
 - caches **weather API responses** *network-first*, falling back to the cache when offline or after
   5 seconds (40 entries, 3 hours);
 - caches **map and radar tiles** *cache-first* (200 entries, 30 minutes).

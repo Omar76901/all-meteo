@@ -13,7 +13,7 @@ vi.mock('./state/settings', () => ({
 
 vi.mock('./components/Header', () => ({ Header: () => <div data-testid="header" /> }));
 vi.mock('./components/CurrentCard', () => ({ CurrentCard: () => <div data-testid="current-card" /> }));
-vi.mock('./components/HourlyStrip', () => ({ HourlyStrip: () => <div data-testid="hourly-strip" /> }));
+vi.mock('./components/ForecastChart', () => ({ ForecastChart: () => <div data-testid="forecast-chart" /> }));
 vi.mock('./components/ChartsSection', () => ({ ChartsSection: () => <div data-testid="charts-section" /> }));
 vi.mock('./components/DailyList', () => ({ DailyList: () => <div data-testid="daily-list" /> }));
 vi.mock('./components/AirQualityCard', () => ({ AirQualityCard: () => <div data-testid="air-quality" /> }));

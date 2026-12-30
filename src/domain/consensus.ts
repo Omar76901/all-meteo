@@ -1,4 +1,5 @@
 import type { DailyPoint, HourlyPoint, SourceForecast } from './types';
+import { weatherKind } from './weatherCodes';
 
 export type Agreement = 'high' | 'medium' | 'low';
 
@@ -68,6 +69,25 @@ export function weightedCircularMean(items: Weighted[]): number | null {
 
 export const circularMeanDirection = (deg: number[]) => weightedCircularMean(unweighted(deg));
 
+/**
+ * Prevailing condition between sunrise and sunset. A few flakes at night must not label
+ * the whole day "snow": hours vote by kind of weather (so light and heavy rain add up),
+ * ties go to the more severe kind, then the most frequent code of that kind is taken.
+ */
+export function daylightCode(hourly: HourlyPoint[], sunrise: string | null, sunset: string | null): number | null {
+  if (!sunrise || !sunset) return null;
+  const from = Date.parse(sunrise), to = Date.parse(sunset);
+  const byKind = new Map<string, number[]>();
+  for (const h of hourly) {
+    const t = Date.parse(h.time);
+    if (h.weatherCode === null || t < from || t > to) continue;
+    const kind = weatherKind(h.weatherCode);
+    byKind.set(kind, [...(byKind.get(kind) ?? []), h.weatherCode]);
+  }
+  const [winner] = [...byKind.values()].sort((a, b) => b.length - a.length || Math.max(...b) - Math.max(...a));
+  return winner ? mode(winner) : null;
+}
+
 const MEDIAN_KEYS = [
   'temperature', 'apparentTemperature', 'precipitation', 'precipitationProbability',
   'windSpeed', 'windGusts', 'humidity', 'pressure', 'uvIndex',
@@ -124,9 +144,11 @@ export function buildConsensus(sources: SourceForecast[]): ConsensusForecast | n
     const points = entries.map(e => e.point);
     const merged = { date } as DailyPoint;
     for (const key of DAILY_MEDIAN_KEYS) merged[key] = weightedMedian(collect(entries, p => p[key]));
-    merged.weatherCode = weightedMode(collect(entries, p => p.weatherCode));
     merged.sunrise = points.find(p => p.sunrise)?.sunrise ?? null;
     merged.sunset = points.find(p => p.sunset)?.sunset ?? null;
+    // the sources' own daily code is the most severe of the 24 hours: only a fallback
+    merged.weatherCode = daylightCode(hourly, merged.sunrise, merged.sunset)
+      ?? weightedMode(collect(entries, p => p.weatherCode));
     return merged;
   });
 

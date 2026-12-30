@@ -5,19 +5,27 @@ const POLLEN = [
   'alder', 'birch', 'grass', 'mugwort', 'olive', 'ragweed',
 ] as const;
 
+/** Our id → name of the Open-Meteo variable. */
+const POLLUTANTS = {
+  pm2_5: 'pm2_5', pm10: 'pm10', no2: 'nitrogen_dioxide', ozone: 'ozone',
+} as const;
+
 export type PollenType = (typeof POLLEN)[number];
+export type PollutantId = keyof typeof POLLUTANTS;
 export type AqiLevel = keyof Messages['air']['levels'];
 export type PollenLevel = keyof Messages['air']['pollenLevels'];
 
-const CURRENT_VARS = ['european_aqi', 'pm2_5', 'pm10', 'ozone', 'nitrogen_dioxide', ...POLLEN.map(p => `${p}_pollen`)].join(',');
+const CURRENT_VARS = [
+  'european_aqi',
+  ...Object.values(POLLUTANTS).flatMap(v => [v, `european_aqi_${v}`]),
+  ...POLLEN.map(p => `${p}_pollen`),
+].join(',');
 
 export interface AirQuality {
   aqi: number | null;                      // European index (EAQI)
-  maxAqi24h: number | null;                // peak in the next 24 hours
-  pm2_5: number | null;                    // µg/m³
-  pm10: number | null;
-  ozone: number | null;
-  no2: number | null;
+  next24h: { time: string; aqi: number }[]; // hourly index from the current hour
+  /** Concentration in µg/m³ and the index of that pollutant alone. */
+  pollutants: { id: PollutantId; value: number; index: number | null }[];
   /** Only the pollens present; empty out of season or outside Europe (not covered by the model). */
   pollen: { type: PollenType; value: number }[];
 }
@@ -31,16 +39,18 @@ export function parseAirQuality(data: unknown, now = Date.now()): AirQuality {
   const d = data as AQResponse;
   const c = d.current ?? {};
   const v = (k: string) => (typeof c[k] === 'number' ? c[k] : null);
-  const times = d.hourly?.time ?? [];
-  const next24 = (d.hourly?.european_aqi ?? []).filter((x, i): x is number =>
-    x !== null && times[i] * 1000 >= now - 3600_000 && times[i] * 1000 <= now + 24 * 3600_000);
+  const indexes = d.hourly?.european_aqi ?? [];
   return {
     aqi: v('european_aqi'),
-    maxAqi24h: next24.length ? Math.max(...next24) : null,
-    pm2_5: v('pm2_5'),
-    pm10: v('pm10'),
-    ozone: v('ozone'),
-    no2: v('nitrogen_dioxide'),
+    next24h: (d.hourly?.time ?? []).flatMap((sec, i) => {
+      const t = sec * 1000, aqi = indexes[i];
+      return typeof aqi === 'number' && t > now - 3600_000 && t <= now + 23 * 3600_000
+        ? [{ time: new Date(t).toISOString(), aqi }] : [];
+    }),
+    pollutants: (Object.entries(POLLUTANTS) as [PollutantId, string][]).flatMap(([id, name]) => {
+      const value = v(name);
+      return value === null ? [] : [{ id, value, index: v(`european_aqi_${name}`) }];
+    }),
     pollen: POLLEN
       .map(type => ({ type, value: v(`${type}_pollen`) }))
       .filter((p): p is { type: PollenType; value: number } => p.value !== null && p.value >= 1)
@@ -55,19 +65,15 @@ export async function fetchAirQuality(lat: number, lon: number): Promise<AirQual
   ));
 }
 
-/** Bands of the European air quality index (EEA). */
-export function aqiLevel(aqi: number): { level: AqiLevel; className: string } {
-  if (aqi <= 20) return { level: 'good', className: 'text-emerald-400' };
-  if (aqi <= 40) return { level: 'fair', className: 'text-lime-400' };
-  if (aqi <= 60) return { level: 'moderate', className: 'text-amber-400' };
-  if (aqi <= 80) return { level: 'poor', className: 'text-orange-400' };
-  if (aqi <= 100) return { level: 'veryPoor', className: 'text-rose-400' };
-  return { level: 'extremelyPoor', className: 'text-fuchsia-400' };
+/** Bands of the European air quality index (EEA), from the cleanest. */
+export const AQI_LEVELS: AqiLevel[] = ['good', 'fair', 'moderate', 'poor', 'veryPoor', 'extremelyPoor'];
+
+/** Position in AQI_LEVELS: each band is 20 points wide, the last one is open. */
+export function aqiBand(aqi: number): number {
+  return Math.min(AQI_LEVELS.length - 1, Math.max(0, Math.ceil(aqi / 20) - 1));
 }
 
 /** Indicative thresholds (grains/m³) shared by all pollens: enough to tell low/medium/high. */
-export function pollenLevel(value: number): { level: PollenLevel; className: string } {
-  if (value < 10) return { level: 'low', className: 'text-emerald-400' };
-  if (value < 50) return { level: 'medium', className: 'text-amber-400' };
-  return { level: 'high', className: 'text-rose-400' };
+export function pollenLevel(value: number): PollenLevel {
+  return value < 10 ? 'low' : value < 50 ? 'medium' : 'high';
 }

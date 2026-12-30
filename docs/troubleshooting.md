@@ -39,13 +39,13 @@ npm run build && npm run preview
 This was a bug fixed in October 2026: Open-Meteo returns daily timestamps as local midnight
 in unix time, and converting them straight to UTC moved every day back by one east of
 Greenwich. `parseOpenMeteo` now applies `utc_offset_seconds`. If it comes back, check that
-code and the test "la mezzanotte locale (UTC+1) resta sul giorno giusto".
+code and the test "local midnight (UTC+1) stays on the right day".
 
-## A source is always "errore · non disponibile"
+## A source is always "unavailable"
 
-- **Modelli globali** / a single global model: Open-Meteo did not answer, or answered without
+- **Global models** / a single global model: Open-Meteo did not answer, or answered without
   that model's data. Usually temporary.
-- **Modelli locali**: the regional multi-model request failed. Note that a regional model
+- **Local models**: the regional multi-model request failed. Note that a regional model
   that does not cover the location is **not** an error: it simply does not appear.
 - **MET Norway**: MET Norway may throttle heavy traffic from one origin. Usually temporary.
 

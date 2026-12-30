@@ -97,7 +97,7 @@ before it can be merged.
 - **Shared origin.** Every GitHub Pages project of the same account is served from
   `omar76901.github.io`, so they share `localStorage`. Only publish trusted projects there,
   or use a custom domain for allMeteo.
-- **`style-src 'unsafe-inline'`** is needed for inline styles (dynamic background, Leaflet,
+- **`style-src 'unsafe-inline'`** is needed for inline styles (weather landscape, Leaflet,
   Recharts). Scripts remain strictly `'self'`.
 
 ## Handling findings

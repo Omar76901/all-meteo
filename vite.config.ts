@@ -50,8 +50,8 @@ export default defineConfig({
         description: 'Consensus weather forecast from multiple sources, radar and charts',
         lang: 'en',
         display: 'standalone',
-        background_color: '#0b1120',
-        theme_color: '#0b1120',
+        background_color: '#11191d',
+        theme_color: '#11191d',
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
@@ -60,6 +60,8 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: 'index.html',
+        // the basic Latin fonts too, so the app looks the same offline
+        globPatterns: ['**/*.{js,css,html}', '**/*-latin-[0-9]*.woff2'],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/(api\.open-meteo\.com|api\.met\.no|geocoding-api\.open-meteo\.com|air-quality-api\.open-meteo\.com|api\.bigdatacloud\.net|api\.rainviewer\.com)\//,

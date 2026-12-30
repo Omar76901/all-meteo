@@ -8,6 +8,7 @@ import { useI18n } from '../state/i18n';
 import { THEME_SETTINGS, useTheme, type ThemeSetting } from '../state/theme';
 import { useUnits } from '../state/units';
 import { CitySearch } from './CitySearch';
+import { Icon, type IconName } from './Icon';
 
 interface Props { city: City | null; onSelectCity: (c: City) => void; actions?: ReactNode }
 
@@ -16,7 +17,7 @@ const next = <T,>(list: T[], current: T) => list[(list.indexOf(current) + 1) % l
 /** Two decimals ≈ 1 km. */
 const roundCoord = (v: number) => Math.round(v * 100) / 100;
 
-const THEME_ICON: Record<ThemeSetting, string> = { dark: '🌙', light: '☀️', auto: '🌓' };
+const THEME_ICON: Record<ThemeSetting, IconName> = { dark: 'moon', light: 'sun', auto: 'system' };
 
 export function Header({ city, onSelectCity, actions }: Props) {
   const { t, lang, setLang } = useI18n();
@@ -47,78 +48,50 @@ export function Header({ city, onSelectCity, actions }: Props) {
     );
   };
 
+  const favorite = city !== null && isFavorite(city, favorites);
+
   return (
-    <header className="flex flex-col gap-2">
-      <div className="flex items-center gap-2 flex-wrap">
-        <h1 className="text-lg font-bold text-sky-400 tracking-tight">allMeteo</h1>
-        <CitySearch onSelect={onSelectCity} />
+    <header className="header">
+      <span className="logo">allMeteo</span>
+      <CitySearch onSelect={onSelectCity} />
+      <button onClick={locate} disabled={gpsBusy} aria-label={t.header.locate} title={t.header.locate} className="btn btn-icon">
+        <Icon name="pin" className={gpsBusy ? 'is-busy' : ''} />
+      </button>
+      {city && (
         <button
-          onClick={locate}
-          disabled={gpsBusy}
-          aria-label={t.header.locate}
-          className="px-3 py-2 rounded-lg border border-slate-700 bg-slate-900/80 text-sm hover:border-sky-500 disabled:opacity-50"
+          onClick={() => setFavorites(toggleFavorite(city))}
+          aria-label={favorite ? t.header.removeFavorite : t.header.addFavorite}
+          title={favorite ? t.header.removeFavorite : t.header.addFavorite}
+          className={`btn btn-icon ${favorite ? 'is-favorite' : ''}`}
         >
-          {gpsBusy ? '…' : '📍'}
+          <Icon name="star" filled={favorite} />
         </button>
-        <button
-          onClick={() => setUnits({ ...units, temp: next(TEMP_UNITS, units.temp) })}
-          aria-label={t.header.tempUnit(`°${units.temp}`)}
-          className="px-3 py-2 rounded-lg border border-slate-700 bg-slate-900/80 text-sm hover:border-sky-500"
-        >
-          °{units.temp}
-        </button>
-        <button
-          onClick={() => setUnits({ ...units, wind: next(WIND_UNITS, units.wind) })}
-          aria-label={t.header.windUnit(WIND_LABEL[units.wind])}
-          className="px-3 py-2 rounded-lg border border-slate-700 bg-slate-900/80 text-sm hover:border-sky-500"
-        >
-          {WIND_LABEL[units.wind]}
-        </button>
-        <button
-          onClick={() => setSetting(next(THEME_SETTINGS, setting))}
-          aria-label={t.header.theme(t.header.themes[setting])}
-          title={t.header.theme(t.header.themes[setting])}
-          className="px-3 py-2 rounded-lg border border-slate-700 bg-slate-900/80 text-sm hover:border-sky-500"
-        >
-          {THEME_ICON[setting]}
-        </button>
-        <div role="group" aria-label={t.header.language} className="flex rounded-lg border border-slate-700 overflow-hidden text-sm">
-          {LANGS.map(l => (
-            <button
-              key={l}
-              onClick={() => setLang(l)}
-              aria-pressed={l === lang}
-              className={`px-3 py-2 uppercase ${l === lang ? 'bg-sky-500/20 text-sky-300' : 'bg-slate-900/80 hover:text-sky-400'}`}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
-        {city && (
-          <button
-            onClick={() => setFavorites(toggleFavorite(city))}
-            aria-label={isFavorite(city, favorites) ? t.header.removeFavorite : t.header.addFavorite}
-            className="px-3 py-2 rounded-lg border border-slate-700 bg-slate-900/80 text-sm hover:border-amber-400"
-          >
-            {isFavorite(city, favorites) ? '⭐' : '☆'}
-          </button>
-        )}
-        {actions}
+      )}
+      <span className="header-gap" />
+      {actions}
+      <button onClick={() => setUnits({ ...units, temp: next(TEMP_UNITS, units.temp) })} aria-label={t.header.tempUnit(`°${units.temp}`)} className="btn header-unit">
+        °{units.temp}
+      </button>
+      <button onClick={() => setUnits({ ...units, wind: next(WIND_UNITS, units.wind) })} aria-label={t.header.windUnit(WIND_LABEL[units.wind])} className="btn header-unit">
+        {WIND_LABEL[units.wind]}
+      </button>
+      <button
+        onClick={() => setSetting(next(THEME_SETTINGS, setting))}
+        aria-label={t.header.theme(t.header.themes[setting])}
+        title={t.header.theme(t.header.themes[setting])}
+        className="btn btn-icon"
+      >
+        <Icon name={THEME_ICON[setting]} />
+      </button>
+      <div role="group" aria-label={t.header.language} className="segmented">
+        {LANGS.map(l => <button key={l} onClick={() => setLang(l)} aria-pressed={l === lang}>{l}</button>)}
       </div>
       {favorites.length > 0 && (
-        <div className="flex gap-2 overflow-x-auto pb-1">
-          {favorites.map(f => (
-            <button
-              key={`${f.lat},${f.lon}`}
-              onClick={() => onSelectCity(f)}
-              className="shrink-0 px-3 py-1 rounded-full border border-slate-700 bg-slate-900/60 text-xs hover:border-sky-500"
-            >
-              ⭐ {f.name}
-            </button>
-          ))}
+        <div className="favorites">
+          {favorites.map(f => <button key={`${f.lat},${f.lon}`} onClick={() => onSelectCity(f)} className="chip">{f.name}</button>)}
         </div>
       )}
-      {gpsError && <p className="text-xs text-rose-400">{gpsError}</p>}
+      {gpsError && <p className="header-error" role="alert">{gpsError}</p>}
     </header>
   );
 }

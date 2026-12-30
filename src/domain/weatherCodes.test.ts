@@ -1,22 +1,19 @@
 import { describe, expect, test } from 'vitest';
 import { MESSAGES } from '../i18n';
-import { describeWeather, getWeatherInfo } from './weatherCodes';
+import { describeWeather, weatherKind } from './weatherCodes';
 
-describe('getWeatherInfo', () => {
+describe('weatherCodes', () => {
   test('known codes', () => {
-    expect(getWeatherInfo(0)).toEqual({ icon: '☀️', category: 'clear' });
-    expect(getWeatherInfo(3).category).toBe('cloudy');
-    expect(getWeatherInfo(45).category).toBe('fog');
-    expect(getWeatherInfo(61).category).toBe('rain');
-    expect(getWeatherInfo(75).category).toBe('snow');
-    expect(getWeatherInfo(95).category).toBe('storm');
+    expect([0, 1, 2, 3, 45, 61, 75, 82, 95].map(weatherKind))
+      .toEqual(['clear', 'clear', 'partly', 'cloudy', 'fog', 'rain', 'snow', 'rain', 'storm']);
   });
   test('description in the chosen language', () => {
     expect(describeWeather(0, MESSAGES.en)).toBe('Clear sky');
     expect(describeWeather(0, MESSAGES.it)).toBe('Sereno');
   });
   test('unknown or null code → cloudy fallback', () => {
+    expect(weatherKind(999)).toBe('cloudy');
+    expect(weatherKind(null)).toBe('cloudy');
     expect(describeWeather(999, MESSAGES.en)).toBe('Variable');
-    expect(getWeatherInfo(null).category).toBe('cloudy');
   });
 });
