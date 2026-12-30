@@ -69,10 +69,9 @@ export function useWeather(city: City | null): WeatherState & { refreshing: bool
       const updatedAt = new Date();
       setSnapshot({ lat, lon }, ok, failed, updatedAt);
       setState({ status: 'ready', consensus, sources: ok, failedSources: failed, updatedAt, error: null });
-    } catch (e) {
+    } catch {
       if (seq !== requestSeq.current) return;
       setState(s => ({ ...s, status: 'error', error: 'unexpected' }));
-      console.error(e);
     } finally {
       if (seq === requestSeq.current) setRefreshing(false);
     }
